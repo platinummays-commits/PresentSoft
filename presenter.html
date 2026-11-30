@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
 #app{height:100vh;display:grid;grid-template-columns:220px 1fr 310px;grid-template-rows:auto 1fr}
 header{grid-column:1/4;display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--l)}
-header h1{font-size:15px;margin:0 auto 0 0}
+header h1{font-size:15px;margin:0 8px 0 0}header h1+span{margin-right:auto}
 button,select,input,textarea{background:#262b33;color:var(--t);border:1px solid var(--l);border-radius:6px;padding:6px 9px;font:inherit;max-width:100%}
 button{cursor:pointer}button:hover{border-color:var(--a)}button.on{background:var(--a);border-color:var(--a)}
 aside{overflow:auto;padding:10px;background:var(--p)}main{overflow:auto;padding:14px}
@@ -18,7 +18,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);m
 .blk::after{content:"";position:absolute;inset:0;background:#000}
 #prev{max-width:760px;border:1px solid var(--l);border-radius:8px}
 textarea#t{width:100%;height:110px;margin:10px 0 6px}
-small,#st{color:var(--m)}
+small,#st,#upd{color:var(--m)}#upd{font-size:12px}
 body.output #app,body.stage #app{display:none}body:not(.output) #out,body:not(.stage) #stg{display:none}
 body.output,body.stage{background:#000;overflow:hidden}
 #out .slide{width:100vw;height:100vh;aspect-ratio:auto}
@@ -26,7 +26,7 @@ body.output,body.stage{background:#000;overflow:hidden}
 #stg .slide{border:1px solid #333;border-radius:8px}#clk{font-size:6vw;font-weight:700}#stg h3{margin:12px 0 6px;color:#999;font-weight:400}
 </style>
 <div id="app">
-<header><h1>Presenter</h1>
+<header><h1>Presenter <small id="ver"></small></h1><span id="upd"></span><button id="updb" hidden></button>
 <button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button>
 <button id="addb">+ Slide</button><button id="dup">Duplicate</button><button id="del">Delete</button></header>
 <aside id="list"></aside>
@@ -52,6 +52,8 @@ body.output,body.stage{background:#000;overflow:hidden}
 <div class="row"><input type="text" id="relay" value="ws://localhost:8787"></div>
 <div class="row"><button id="go">Go live</button><span id="st">Idle</span></div>
 <small>Streams the Output view (1280×720) plus audio through the relay script.</small>
+<h2>About</h2>
+<div class="row" id="aboutrow"><button id="chk">Check for updates</button></div>
 </aside></div>
 <div id="out"><div class="slide"><div class="tx"></div></div></div>
 <div id="stg"><div><div class="slide" id="sc"><div class="tx"></div></div><h3>Now</h3><div id="clk"></div></div>
@@ -147,6 +149,21 @@ else{
   else{w.onopen=()=>{w.send(JSON.stringify({key}));begin()};
    w.onerror=()=>{st('Relay unreachable');stop()};w.onclose=()=>{if(ws===w){st('Disconnected');stop()}}}};
  if(window.native){$('#relay').parentElement.style.display='none';$('#st').parentElement.nextElementSibling.textContent='Streams the Output view (1280×720) plus audio straight to Facebook.'}
+ // updates (desktop app only)
+ if(window.native&&native.onUpdate){
+  const u=$('#upd'),b=$('#updb');let manual=false;
+  native.version().then(v=>$('#ver').textContent='v'+v);
+  native.onUpdate(m=>{
+   if(m.state=='available')u.textContent='Update '+m.version+' found…';
+   else if(m.state=='downloading')u.textContent='Downloading update '+m.percent+'%';
+   else if(m.state=='ready'){u.textContent='Update '+m.version+' ready';b.hidden=false;b.textContent='Restart to update'}
+   else if(m.state=='none'){if(manual)u.textContent='Up to date';setTimeout(()=>{if(u.textContent=='Up to date')u.textContent=''},4000)}
+   else if(m.state=='busy')u.textContent='Not checking while streaming';
+   else if(m.state=='dev')u.textContent='Updates work in the installed app only';
+   else if(m.state=='error')u.textContent=manual?'Update check failed':''});
+  b.onclick=async()=>{if(!await native.installUpdate())u.textContent='Can’t restart while streaming'};
+  $('#chk').onclick=()=>{manual=true;u.textContent='Checking…';native.checkUpdate()};
+ }else $('#aboutrow').style.display='none';
  fill();show();
 }
 </script></html>
