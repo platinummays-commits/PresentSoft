@@ -23,7 +23,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
+      - name: Install dependencies (retries if a download hiccups)
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            npm install && exit 0
+            echo "npm install failed (attempt $i), retrying in 20s..."
+            sleep 20
+          done
+          exit 1
       - run: npx electron-builder --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # unsigned build
