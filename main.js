@@ -1,11 +1,13 @@
 const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const { spawn } = require('child_process');
 const path = require('path');
 const ffmpeg = require('ffmpeg-static').replace('app.asar', 'app.asar.unpacked');
 let ff = null;
+let mainWin = null;
 
 function createWindow() {
-  const w = new BrowserWindow({
+  const w = mainWin = new BrowserWindow({
     width: 1400, height: 850, backgroundColor: '#14161a', icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js') }
   });
@@ -42,5 +44,37 @@ ipcMain.handle('stream:start', (e, key) => {
 ipcMain.on('stream:chunk', (e, buf) => { if (ff) ff.stdin.write(Buffer.from(buf)); });
 ipcMain.on('stream:stop', stop);
 
-app.whenReady().then(createWindow);
+// ---------- Auto-update (from GitHub Releases) ----------
+// Checks on startup (and on demand), downloads in the background, never restarts by itself.
+// It never checks or restarts while a stream is running.
+function sendUpdate(m) {
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('update:status', m);
+}
+function initUpdates() {
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true; // installs when you close the app normally
+  autoUpdater.on('update-available', i => sendUpdate({ state: 'available', version: i.version }));
+  autoUpdater.on('update-not-available', () => sendUpdate({ state: 'none' }));
+  autoUpdater.on('download-progress', p => sendUpdate({ state: 'downloading', percent: Math.round(p.percent) }));
+  autoUpdater.on('update-downloaded', i => sendUpdate({ state: 'ready', version: i.version }));
+  autoUpdater.on('error', e => { console.error('Update error:', e && e.message); sendUpdate({ state: 'error' }); });
+}
+function checkUpdates() {
+  if (!app.isPackaged) return sendUpdate({ state: 'dev' });
+  if (ff) return sendUpdate({ state: 'busy' });
+  autoUpdater.checkForUpdates().catch(() => {});
+}
+ipcMain.handle('app:version', () => app.getVersion());
+ipcMain.handle('update:check', () => { checkUpdates(); });
+ipcMain.handle('update:install', () => {
+  if (ff) return false;                // never restart mid-stream
+  autoUpdater.quitAndInstall(true, true);
+  return true;
+});
+
+app.whenReady().then(() => {
+  createWindow();
+  initUpdates();
+  setTimeout(checkUpdates, 5000);
+});
 app.on('window-all-closed', () => { stop(); app.quit(); });
