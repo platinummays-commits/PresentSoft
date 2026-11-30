@@ -1,7 +1,7 @@
 {
   "name": "presenter",
   "productName": "Presenter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Slides, multi-view output and Facebook Live streaming",
   "main": "main.js",
   "scripts": {
@@ -9,7 +9,8 @@
     "dist": "electron-builder"
   },
   "dependencies": {
-    "ffmpeg-static": "^5.2.0"
+    "ffmpeg-static": "^5.2.0",
+    "electron-updater": "^6.3.0"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -35,6 +36,13 @@
     },
     "linux": {
       "target": "AppImage"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "platinummays-commits",
+        "repo": "PresentSoft"
+      }
+    ]
   }
 }
