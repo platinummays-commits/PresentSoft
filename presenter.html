@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Presenter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#14161a;--p:#1d2026;--t:#e8e8ea;--m:#8b90a0;--a:#4c8dff;--l:#2c313a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
+#app{height:100vh;display:grid;grid-template-columns:220px 1fr 310px;grid-template-rows:auto 1fr}
+header{grid-column:1/4;display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--l)}
+header h1{font-size:15px;margin:0 auto 0 0}
+button,select,input,textarea{background:#262b33;color:var(--t);border:1px solid var(--l);border-radius:6px;padding:6px 9px;font:inherit;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--a)}button.on{background:var(--a);border-color:var(--a)}
+aside{overflow:auto;padding:10px;background:var(--p)}main{overflow:auto;padding:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);margin:14px 0 6px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.row>select,.row>input[type=text],.row>input[type=password]{flex:1;min-width:0}
+.slide{container-type:inline-size;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;position:relative;white-space:pre-wrap;background-size:cover}
+.tx{font-size:calc(var(--fs,8)*1cqw);font-weight:700;line-height:1.2;padding:4cqw;text-shadow:0 .2cqw .6cqw #0008}
+.th{border:2px solid transparent;border-radius:6px;overflow:hidden;margin-bottom:8px;cursor:pointer;position:relative}.th.cur{border-color:var(--a)}
+.th b{position:absolute;left:4px;top:2px;font-size:11px;background:#000a;padding:0 4px;border-radius:3px;z-index:2}
+.blk::after{content:"";position:absolute;inset:0;background:#000}
+#prev{max-width:760px;border:1px solid var(--l);border-radius:8px}
+textarea#t{width:100%;height:110px;margin:10px 0 6px}
+small,#st{color:var(--m)}
+body.output #app,body.stage #app{display:none}body:not(.output) #out,body:not(.stage) #stg{display:none}
+body.output,body.stage{background:#000;overflow:hidden}
+#out .slide{width:100vw;height:100vh;aspect-ratio:auto}
+#stg{display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:16px;height:100vh;color:#fff}
+#stg .slide{border:1px solid #333;border-radius:8px}#clk{font-size:6vw;font-weight:700}#stg h3{margin:12px 0 6px;color:#999;font-weight:400}
+</style>
+<div id="app">
+<header><h1>Presenter</h1>
+<button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button>
+<button id="addb">+ Slide</button><button id="dup">Duplicate</button><button id="del">Delete</button></header>
+<aside id="list"></aside>
+<main><div class="slide" id="prev"><div class="tx"></div></div>
+<textarea id="t" placeholder="Slide text"></textarea>
+<div class="row"><label>Background <input type="color" id="bg"></label><label>Text <input type="color" id="c"></label>
+<label>Size <input type="range" id="fs" min="3" max="16" step=".5"></label>
+<button id="imb">Image…</button><button id="imc">Clear image</button><input type="file" id="imf" accept="image/*" hidden></div>
+<h2>Bulk add (blank line = new slide)</h2><textarea id="bulk" style="width:100%;height:90px" placeholder="Paste lyrics or notes…"></textarea>
+<div class="row"><button id="bulkb">Add as slides</button><button id="exp">Export JSON</button><button id="imp">Import JSON</button><input type="file" id="impf" hidden></div>
+<small>Keys: ← → Space to advance, B for black. Output window: F or double-click for fullscreen.</small></main>
+<aside>
+<h2>Views</h2>
+<div class="row"><select id="scr"><option>Click “Detect devices”</option></select></div>
+<div class="row"><button id="oo">Open Output</button><button id="os">Open Stage</button></div>
+<div class="row"><button id="det">Detect devices</button></div>
+<h2>Audio</h2>
+<div class="row"><small>Input (mic / mixer)</small><select id="mic"></select></div>
+<div class="row"><small>Output (speakers)</small><select id="spk"></select></div>
+<div class="row"><button id="mf">Load audio…</button><button id="pl">Play/Pause</button><input type="file" id="mff" accept="audio/*,video/*" hidden></div>
+<h2>Facebook Live</h2>
+<div class="row"><input type="password" id="key" placeholder="Stream key"></div>
+<div class="row"><input type="text" id="relay" value="ws://localhost:8787"></div>
+<div class="row"><button id="go">Go live</button><span id="st">Idle</span></div>
+<small>Streams the Output view (1280×720) plus audio through the relay script.</small>
+</aside></div>
+<div id="out"><div class="slide"><div class="tx"></div></div></div>
+<div id="stg"><div><div class="slide" id="sc"><div class="tx"></div></div><h3>Now</h3><div id="clk"></div></div>
+<div><h3>Next</h3><div class="slide" id="sn"><div class="tx"></div></div></div></div>
+<script>
+const $=q=>document.querySelector(q),mode=location.hash.slice(1),wins=[],imgs={};
+document.body.className=mode;
+const def=()=>({t:'',bg:'#0b1d3a',c:'#ffffff',fs:8,img:''});
+let S;try{S=JSON.parse(localStorage.pres)}catch(e){}
+S=S||{i:0,black:false,slides:[{...def(),t:'Welcome'},{...def(),t:'Amazing grace,\nhow sweet the sound',bg:'#1b3a2b'}]};
+const cur=()=>S.slides[S.i];
+const mk=()=>{const d=document.createElement('div');d.className='slide';d.innerHTML='<div class="tx"></div>';return d};
+function paint(el,s,blk){el.style.background=s?(s.img?`center/cover url("${s.img}")`:s.bg):'#000';el.style.color=s?s.c:'#fff';const x=el.firstChild;x.style.setProperty('--fs',s?s.fs:8);x.textContent=s?s.t:'';el.classList.toggle('blk',!!blk)}
+function show(){
+ if(mode=='output')return paint($('#out .slide'),cur(),S.black);
+ if(mode=='stage'){paint($('#sc'),cur(),S.black);paint($('#sn'),S.slides[S.i+1]||null);return}
+ const L=$('#list');L.innerHTML='';
+ S.slides.forEach((s,i)=>{const d=mk();d.className+=' th'+(i==S.i?' cur':'');d.insertAdjacentHTML('afterbegin','<b>'+(i+1)+'</b>');paint(d,s);d.onclick=()=>go(i);L.appendChild(d)});
+ paint($('#prev'),cur(),S.black);$('#bk').classList.toggle('on',S.black);
+}
+function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs}
+function sync(){try{localStorage.pres=JSON.stringify(S)}catch(e){}
+ for(let i=wins.length-1;i>=0;i--){if(wins[i].closed)wins.splice(i,1);else wins[i].postMessage({S},'*')}}
+function upd(){show();sync()}
+function go(n){S.i=Math.max(0,Math.min(S.slides.length-1,n));fill();upd()}
+function key(k){if(k==' '||k=='ArrowRight'||k=='PageDown')go(S.i+1);else if(k=='ArrowLeft'||k=='PageUp')go(S.i-1);else if(k=='b'||k=='B'){S.black=!S.black;upd()}}
+addEventListener('message',e=>{const d=e.data||{};if(d.S){S=d.S;show()}if(!mode){if(d.ready)sync();if(d.key)key(d.key)}});
+addEventListener('keydown',e=>{
+ if(mode){if(e.key=='f'||e.key=='F')toggleFs();else if(opener)opener.postMessage({key:e.key},'*');return}
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(e.key==' ')e.preventDefault();key(e.key)});
+function toggleFs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+if(mode){ondblclick=toggleFs;opener&&opener.postMessage({ready:1},'*');
+ if(mode=='stage')setInterval(()=>$('#clk').textContent=new Date().toLocaleTimeString(),500)}
+else{
+ $('#prv').onclick=()=>go(S.i-1);$('#nxt').onclick=()=>go(S.i+1);$('#bk').onclick=()=>key('b');
+ $('#addb').onclick=()=>{S.slides.splice(S.i+1,0,{...cur(),t:''});go(S.i+1)};
+ $('#dup').onclick=()=>{S.slides.splice(S.i+1,0,{...cur()});go(S.i+1)};
+ $('#del').onclick=()=>{if(S.slides.length>1){S.slides.splice(S.i,1);go(Math.min(S.i,S.slides.length-1))}};
+ $('#t').oninput=e=>{cur().t=e.target.value;upd()};
+ $('#bg').oninput=e=>{cur().bg=e.target.value;cur().img='';upd()};
+ $('#c').oninput=e=>{cur().c=e.target.value;upd()};
+ $('#fs').oninput=e=>{cur().fs=+e.target.value;upd()};
+ $('#imb').onclick=()=>$('#imf').click();$('#imc').onclick=()=>{cur().img='';upd()};
+ $('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{cur().img=r.result;upd()};r.readAsDataURL(f)};
+ $('#bulkb').onclick=()=>{const p=$('#bulk').value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);if(!p.length)return;
+  S.slides.splice(S.i+1,0,...p.map(t=>({...cur(),t})));$('#bulk').value='';go(S.i+1)};
+ $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='presentation.json';a.click()};
+ $('#imp').onclick=()=>$('#impf').click();
+ $('#impf').onchange=async e=>{try{S=JSON.parse(await e.target.files[0].text());fill();upd()}catch(x){alert('Bad file')}};
+ // devices + views
+ let scr=[];const fillSel=(q,a)=>$(q).innerHTML=a.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+ $('#det').onclick=async()=>{
+  try{scr=window.native?await native.screens():(await getScreenDetails()).screens}catch(e){scr=[]}
+  try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){}
+  const dv=await navigator.mediaDevices.enumerateDevices();
+  fillSel('#scr',scr.length?scr.map((s,i)=>[i,`${s.label||'Screen '+(i+1)} ${s.width}×${s.height}`]):[['','Default window']]);
+  fillSel('#mic',dv.filter(d=>d.kind=='audioinput').map(d=>[d.deviceId,d.label||'Input']));
+  fillSel('#spk',dv.filter(d=>d.kind=='audiooutput').map(d=>[d.deviceId,d.label||'Output']))};
+ function openWin(k){let f='popup,width=1280,height=720';const s=scr[$('#scr').value];
+  if(s)f=`popup,left=${s.availLeft},top=${s.availTop},width=${s.availWidth},height=${s.availHeight}`;
+  const w=open(location.href.split('#')[0]+'#'+k,k,f);if(w)wins.push(w)}
+ $('#oo').onclick=()=>openWin('output');$('#os').onclick=()=>openWin('stage');
+ // audio
+ const au=new Audio();
+ $('#spk').onchange=e=>au.setSinkId&&au.setSinkId(e.target.value);
+ $('#mf').onclick=()=>$('#mff').click();$('#mff').onchange=e=>{au.src=URL.createObjectURL(e.target.files[0]);au.play()};
+ $('#pl').onclick=()=>au.paused?au.play():au.pause();
+ // stream
+ const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const g=cv.getContext('2d');
+ function wrap(t,w){const o=[];t.split('\n').forEach(p=>{let l='';p.split(' ').forEach(x=>{const n=l?l+' '+x:x;if(g.measureText(n).width>w&&l){o.push(l);l=x}else l=n});o.push(l)});return o}
+ function draw(){const s=cur();g.fillStyle=S.black?'#000':s.bg;g.fillRect(0,0,1280,720);if(S.black)return;
+  if(s.img){let im=imgs[s.img];if(!im){im=imgs[s.img]=new Image();im.src=s.img}if(im.complete)g.drawImage(im,0,0,1280,720)}
+  const px=s.fs*12.8;g.font=`700 ${px}px system-ui,sans-serif`;g.fillStyle=s.c;g.textAlign='center';g.textBaseline='middle';
+  const ls=wrap(s.t,1100),h=px*1.2;ls.forEach((l,i)=>g.fillText(l,640,360+(i-(ls.length-1)/2)*h))}
+ let ws,rec,tm,ac;const st=m=>$('#st').textContent=m;
+ function stop(){clearInterval(tm);try{rec&&rec.state!='inactive'&&rec.stop()}catch(e){}ws&&ws.close();ws=rec=null;ac&&ac.close();$('#go').textContent='Go live';$('#go').classList.remove('on')}
+ $('#go').onclick=async()=>{
+  if(ws)return stop();
+  const key=$('#key').value.trim();if(!key)return st('Enter stream key');
+  ac=new AudioContext();const dest=ac.createMediaStreamDestination();
+  try{const m=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$('#mic').value?{exact:$('#mic').value}:undefined,echoCancellation:false}});ac.createMediaStreamSource(m).connect(dest)}catch(e){}
+  try{if(au.src)ac.createMediaStreamSource(au.captureStream()).connect(dest)}catch(e){}
+  draw();tm=setInterval(draw,33);
+  const ms=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const mt=['video/webm;codecs=h264,opus','video/webm;codecs=vp8,opus'].find(m=>MediaRecorder.isTypeSupported(m));
+  const w=ws=window.native?{readyState:1,send:b=>native.chunk(b),close:()=>native.stop()}:new WebSocket($('#relay').value);st('Connecting…');
+  const begin=()=>{rec=new MediaRecorder(ms,{mimeType:mt,videoBitsPerSecond:2500000});
+   rec.ondataavailable=async e=>{if(w.readyState==1&&e.data.size)w.send(await e.data.arrayBuffer())};rec.start(250);
+   st('● LIVE');$('#go').textContent='Stop';$('#go').classList.add('on')};
+  if(window.native){if(!await native.start(key)){st('Could not start ffmpeg');return stop()}
+   native.onEnd(()=>{if(ws===w){st('Stream ended');stop()}});begin()}
+  else{w.onopen=()=>{w.send(JSON.stringify({key}));begin()};
+   w.onerror=()=>{st('Relay unreachable');stop()};w.onclose=()=>{if(ws===w){st('Disconnected');stop()}}}};
+ if(window.native){$('#relay').parentElement.style.display='none';$('#st').parentElement.nextElementSibling.textContent='Streams the Output view (1280×720) plus audio straight to Facebook.'}
+ fill();show();
+}
+</script></html>
