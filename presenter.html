@@ -18,7 +18,7 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);m
 .blk::after{content:"";position:absolute;inset:0;background:#000}
 #prev{max-width:760px;border:1px solid var(--l);border-radius:8px}
 textarea#t{width:100%;height:110px;margin:10px 0 6px}
-small,#st,#upd{color:var(--m)}#upd{font-size:12px}
+small,#st,#upd{color:var(--m)}#fsn{width:60px}#upd{font-size:12px}
 body.output #app,body.stage #app{display:none}body:not(.output) #out,body:not(.stage) #stg{display:none}
 body.output,body.stage{background:#000;overflow:hidden}
 #out .slide{width:100vw;height:100vh;aspect-ratio:auto}
@@ -33,15 +33,15 @@ body.output,body.stage{background:#000;overflow:hidden}
 <main><div class="slide" id="prev"><div class="tx"></div></div>
 <textarea id="t" placeholder="Slide text"></textarea>
 <div class="row"><label>Background <input type="color" id="bg"></label><label>Text <input type="color" id="c"></label>
-<label>Size <input type="range" id="fs" min="3" max="16" step=".5"></label>
+<label>Size <input type="range" id="fs" min="3" max="16" step=".5"> <input type="number" id="fsn" min="1" max="40" step=".5"></label>
 <button id="imb">Image…</button><button id="imc">Clear image</button><input type="file" id="imf" accept="image/*" hidden></div>
 <h2>Bulk add (blank line = new slide)</h2><textarea id="bulk" style="width:100%;height:90px" placeholder="Paste lyrics or notes…"></textarea>
 <div class="row"><button id="bulkb">Add as slides</button><button id="exp">Export JSON</button><button id="imp">Import JSON</button><input type="file" id="impf" hidden></div>
-<small>Keys: ← → Space to advance, B for black. Output window: F or double-click for fullscreen.</small></main>
+<small>Keys: ← → Space to advance, B for black. Output window: F or double-click for fullscreen, Esc to exit fullscreen / close it.</small></main>
 <aside>
 <h2>Views</h2>
 <div class="row"><select id="scr"><option>Click “Detect devices”</option></select></div>
-<div class="row"><button id="oo">Open Output</button><button id="os">Open Stage</button></div>
+<div class="row"><button id="oo">Open Output</button><button id="os">Open Stage</button><button id="cv">Close views</button></div>
 <div class="row"><button id="det">Detect devices</button></div>
 <h2>Audio</h2>
 <div class="row"><small>Input (mic / mixer)</small><select id="mic"></select></div>
@@ -74,7 +74,7 @@ function show(){
  S.slides.forEach((s,i)=>{const d=mk();d.className+=' th'+(i==S.i?' cur':'');d.insertAdjacentHTML('afterbegin','<b>'+(i+1)+'</b>');paint(d,s);d.onclick=()=>go(i);L.appendChild(d)});
  paint($('#prev'),cur(),S.black);$('#bk').classList.toggle('on',S.black);
 }
-function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs}
+function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs}
 function sync(){try{localStorage.pres=JSON.stringify(S)}catch(e){}
  for(let i=wins.length-1;i>=0;i--){if(wins[i].closed)wins.splice(i,1);else wins[i].postMessage({S},'*')}}
 function upd(){show();sync()}
@@ -82,7 +82,7 @@ function go(n){S.i=Math.max(0,Math.min(S.slides.length-1,n));fill();upd()}
 function key(k){if(k==' '||k=='ArrowRight'||k=='PageDown')go(S.i+1);else if(k=='ArrowLeft'||k=='PageUp')go(S.i-1);else if(k=='b'||k=='B'){S.black=!S.black;upd()}}
 addEventListener('message',e=>{const d=e.data||{};if(d.S){S=d.S;show()}if(!mode){if(d.ready)sync();if(d.key)key(d.key)}});
 addEventListener('keydown',e=>{
- if(mode){if(e.key=='f'||e.key=='F')toggleFs();else if(opener)opener.postMessage({key:e.key},'*');return}
+ if(mode){if(e.key=='Escape'){if(document.fullscreenElement)document.exitFullscreen();else window.close()}else if(e.key=='f'||e.key=='F')toggleFs();else if(opener)opener.postMessage({key:e.key},'*');return}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(e.key==' ')e.preventDefault();key(e.key)});
 function toggleFs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
@@ -96,7 +96,8 @@ else{
  $('#t').oninput=e=>{cur().t=e.target.value;upd()};
  $('#bg').oninput=e=>{cur().bg=e.target.value;cur().img='';upd()};
  $('#c').oninput=e=>{cur().c=e.target.value;upd()};
- $('#fs').oninput=e=>{cur().fs=+e.target.value;upd()};
+ $('#fs').oninput=e=>{cur().fs=+e.target.value;$('#fsn').value=cur().fs;upd()};
+ $('#fsn').oninput=e=>{const v=parseFloat(e.target.value);if(!(v>=1&&v<=40))return;cur().fs=v;$('#fs').value=v;upd()};
  $('#imb').onclick=()=>$('#imf').click();$('#imc').onclick=()=>{cur().img='';upd()};
  $('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{cur().img=r.result;upd()};r.readAsDataURL(f)};
  $('#bulkb').onclick=()=>{const p=$('#bulk').value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);if(!p.length)return;
@@ -116,6 +117,7 @@ else{
  function openWin(k){let f='popup,width=1280,height=720';const s=scr[$('#scr').value];
   if(s)f=`popup,left=${s.availLeft},top=${s.availTop},width=${s.availWidth},height=${s.availHeight}`;
   const w=open(location.href.split('#')[0]+'#'+k,k,f);if(w)wins.push(w)}
+ $('#cv').onclick=()=>{wins.forEach(w=>{try{w.close()}catch(e){}});wins.length=0};
  $('#oo').onclick=()=>openWin('output');$('#os').onclick=()=>openWin('stage');
  // audio
  const au=new Audio();
