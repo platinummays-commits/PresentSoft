@@ -57,7 +57,7 @@ function initUpdates() {
   autoUpdater.on('update-not-available', () => sendUpdate({ state: 'none' }));
   autoUpdater.on('download-progress', p => sendUpdate({ state: 'downloading', percent: Math.round(p.percent) }));
   autoUpdater.on('update-downloaded', i => sendUpdate({ state: 'ready', version: i.version }));
-  autoUpdater.on('error', e => { console.error('Update error:', e && e.message); sendUpdate({ state: 'error' }); });
+  autoUpdater.on('error', e => { console.error('Update error:', e && e.message); sendUpdate({ state: 'error', message: String((e && e.message) || e).split('\n')[0].slice(0, 140) }); });
 }
 function checkUpdates() {
   if (!app.isPackaged) return sendUpdate({ state: 'dev' });
