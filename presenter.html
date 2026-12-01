@@ -21,6 +21,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);m
 #prev{max-width:760px;border:1px solid var(--l);border-radius:8px}
 textarea#t{width:100%;height:110px;margin:10px 0 6px}
 small,#st,#upd{color:var(--m)}#fsn{width:60px}.chk{display:flex;gap:4px;align-items:center;color:var(--m);cursor:pointer}
+.sc{position:absolute;right:4px;top:2px;font-size:10px;background:var(--a);padding:0 5px;border-radius:3px;z-index:2;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-style:normal}
+@keyframes fi{from{opacity:0}to{opacity:1}}.tx.fi{animation:fi .35s}#out .slide{transition:background-color .35s}
 #warn{color:#ff6b6b;font-size:12px}#meter{height:6px;background:#262b33;border-radius:3px;margin:2px 0 6px;overflow:hidden}#meter i{display:block;height:100%;width:0;background:#3ecf8e}
 .slide.roll .tx{display:none}.slide.roll{transition:background-color .6s}
 .rb{position:absolute;left:50%;width:86%;font-weight:700;line-height:1.2;white-space:pre-wrap;font-size:calc(var(--fs,8)*1cqw);text-shadow:0 .2cqw .6cqw #0008;will-change:transform,opacity}#upd{font-size:12px}
@@ -36,12 +38,14 @@ body.output,body.stage{background:#000;overflow:hidden}
 </style>
 <div id="app">
 <header><h1>Presenter <small id="ver"></small></h1><span id="upd"></span><button id="updb" hidden></button><span id="warn"></span>
+<select id="secsel" title="Jump to section" style="display:none"></select><label class="chk" title="Fade between slides"><input type="checkbox" id="fadec"> Fade</label>
 <button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button>
 <button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button><label class="chk" title="Show the next lyrics underneath, and slide them up when you advance"><input type="checkbox" id="rollc"> Lyric roll</label>
 <button id="addb">+ Slide</button><button id="dup">Duplicate</button><button id="del">Delete</button><button id="mup" title="Move slide up">▲</button><button id="mdn" title="Move slide down">▼</button></header>
 <aside id="list"></aside>
 <main><div class="slide" id="prev"><div class="tx"></div></div>
 <textarea id="t" placeholder="Slide text"></textarea>
+<div class="row"><input type="text" id="sec" placeholder="Section label for this slide (e.g. Song 1, Sermon) — shows in the list" style="flex:1"></div>
 <div class="row"><label>Background <input type="color" id="bg"></label><label>Text <input type="color" id="c"></label>
 <label>Size <input type="range" id="fs" min="3" max="16" step=".5"> <input type="number" id="fsn" min="1" max="40" step=".5"></label>
 <button id="imb">Image…</button><button id="imc">Clear image</button><input type="file" id="imf" accept="image/*" hidden></div>
@@ -52,6 +56,18 @@ body.output,body.stage{background:#000;overflow:hidden}
 <div class="row"><label>Style <select id="tpl"></select></label><button id="tpa">Apply to slide</button><button id="tpall">Apply to all</button>
 <input type="text" id="tpn" placeholder="Name for current style" style="max-width:170px"><button id="tps">Save style</button></div>
 <small>Position applies when Lyric roll is off (rolling lyrics use fixed positions).</small>
+<h2>Scripture (KJV, works offline)</h2>
+<div class="row"><input type="text" id="scr_ref" placeholder="e.g. John 3:16-18, Psalm 23, 1 Cor 13:4-7" style="flex:1"><select id="scr_n"><option value="0">Auto split</option><option value="1">1 verse / slide</option><option value="2">2 verses / slide</option><option value="3">3 verses / slide</option></select><button id="scr_add">Add slides</button></div><small id="scr_msg"></small>
+<details open style="margin:6px 0"><summary>Paste your own verses (NIV or any translation)</summary>
+<div class="row" style="margin-top:6px"><input type="text" id="pv_ref" placeholder="Reference, e.g. John 3:16-18" style="flex:1"><input type="text" id="pv_tr" value="NIV" title="Translation label shown on the slide" style="width:80px"></div>
+<textarea id="pv_text" placeholder="Paste the verses here — verse numbers are fine and get tidied up." style="width:100%;height:90px"></textarea>
+<div class="row"><select id="pv_n"><option value="0">Auto split</option><option value="1">1 verse / slide</option><option value="2">2 verses / slide</option><option value="3">3 verses / slide</option></select><button id="pv_add">Add slides</button></div>
+<small id="pv_msg">Only paste text you are allowed to use. For the NIV, Biblica allows up to 500 verses, never a whole book, and “(NIV)” must follow each quotation.</small></details>
+<h2>Songs &amp; saved presentations</h2>
+<div class="row"><select id="lib_sel" style="flex:1"></select><button id="lib_ins">Insert after this slide</button><button id="lib_edit">Edit</button><button id="lib_del">Delete</button></div>
+<div class="row"><input type="text" id="lib_name" placeholder="Name" style="flex:1"><select id="lib_kind"><option value="song">Song (lyrics below)</option><option value="deck">Whole current deck</option></select><label>Lines/slide <select id="lib_lpp"><option value="0">Blank-line split</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label></div>
+<textarea id="lib_text" placeholder="Lyrics. Mark sections like [Verse 1] and [Chorus], then list the order below to repeat the chorus automatically." style="width:100%;height:120px"></textarea>
+<div class="row"><input type="text" id="lib_order" placeholder="Order (optional): Verse 1, Chorus, Verse 2, Chorus" style="flex:1"><button id="lib_save">Save</button></div><small id="lib_msg">Saved decks keep text and styles but not images.</small>
 <h2>Bulk add (blank line = new slide)</h2><textarea id="bulk" style="width:100%;height:90px" placeholder="Paste lyrics or notes…"></textarea>
 <div class="row"><button id="bulkb">Add as slides</button><button id="exp">Export JSON</button><button id="imp">Import JSON</button><input type="file" id="impf" hidden></div>
 <small>Keys: ← → Space to advance, B for black, Ctrl+Z / Ctrl+Y undo / redo. Drag slides in the left list to reorder. Output window: F or double-click for fullscreen, Esc to exit fullscreen / close it.</small></main>
@@ -84,20 +100,20 @@ body.output,body.stage{background:#000;overflow:hidden}
 const $=q=>document.querySelector(q),mode=location.hash.slice(1),wins=[],imgs={};
 document.body.className=mode;
 const FF={sans:'system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',impact:'Impact,"Arial Black",sans-serif',mono:'Consolas,"Courier New",monospace',script:'"Segoe Script","Brush Script MT",cursive'};
-const def=()=>({t:'',bg:'#0b1d3a',c:'#ffffff',fs:8,img:'',al:'center',va:'middle',ff:'sans',sh:'soft'});
+const def=()=>({t:'',bg:'#0b1d3a',c:'#ffffff',fs:8,img:'',sec:'',al:'center',va:'middle',ff:'sans',sh:'soft'});
 // ---- validate any state coming from storage / import / other windows
 const HEX=/^#[0-9a-f]{6}$/i,AL=['left','center','right'],VA=['top','middle','bottom'],SH=['soft','outline','none'];
 function sane(x,fresh){try{if(!x||typeof x!='object'||!Array.isArray(x.slides))return null;
  const sl=x.slides.filter(s=>s&&typeof s=='object').map(s=>{const o=def();
-  if(typeof s.t=='string')o.t=s.t;if(HEX.test(s.bg))o.bg=s.bg;if(HEX.test(s.c))o.c=s.c;const f=+s.fs;if(f>=1&&f<=40)o.fs=f;
+  if(typeof s.t=='string')o.t=s.t;if(typeof s.sec=='string')o.sec=s.sec.slice(0,60);if(HEX.test(s.bg))o.bg=s.bg;if(HEX.test(s.c))o.c=s.c;const f=+s.fs;if(f>=1&&f<=40)o.fs=f;
   if(typeof s.img=='string'&&/^data:image\//.test(s.img))o.img=s.img;
   if(AL.includes(s.al))o.al=s.al;if(VA.includes(s.va))o.va=s.va;if(SH.includes(s.sh))o.sh=s.sh;if(FF[s.ff])o.ff=s.ff;return o});
  if(!sl.length)return null;
- const n={slides:sl,i:Math.max(0,Math.min(sl.length-1,Number.isInteger(x.i)?x.i:0)),black:!!x.black,roll:!!x.roll,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''}};
+ const n={slides:sl,i:Math.max(0,Math.min(sl.length-1,Number.isInteger(x.i)?x.i:0)),black:!!x.black,roll:!!x.roll,fade:!!x.fade,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''}};
  if(!fresh){if(x.lt&&typeof x.lt=='object')n.lt={on:!!x.lt.on,l1:String(x.lt.l1||'').slice(0,200),l2:String(x.lt.l2||'').slice(0,200)};
   if(x.tm&&typeof x.tm=='object')n.tm={on:!!x.tm.on,end:+x.tm.end||0,label:String(x.tm.label||'').slice(0,100)}}
  return n}catch(e){return null}}
-const START=()=>({i:0,black:false,roll:false,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''},slides:[{...def(),t:'Welcome'},{...def(),t:'Amazing grace,\nhow sweet the sound',bg:'#1b3a2b'}]});
+const START=()=>({i:0,black:false,roll:false,fade:false,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''},slides:[{...def(),t:'Welcome'},{...def(),t:'Amazing grace,\nhow sweet the sound',bg:'#1b3a2b'}]});
 let S;try{S=sane(JSON.parse(localStorage.pres),true)}catch(e){}
 S=S||START();
 const cur=()=>S.slides[S.i];
@@ -142,15 +158,19 @@ function tickOv(){const tm=S.tm||{},t=tm.on?fmtT(tm.end-Date.now()):'',a=$('#tmo
 function ovShow(){const b=!!S.black,lt=S.lt||{},tm=S.tm||{},L=$('#lto');
  L.classList.toggle('on',!b&&!!lt.on&&!!(lt.l1||lt.l2));L.firstChild.textContent=lt.l1||'';L.lastChild.textContent=lt.l2||'';
  $('#tmo').classList.toggle('on',!b&&!!tm.on);$('#tmo span').textContent=tm.label||'';tickOv()}
-let dragI=-1;
+let dragI=-1,fadeI=null;
 function show(){
- if(mode=='output'){ovShow();if(S.roll)return rollRender();trkO.step(S.i,performance.now());unroll();return paint($('#out .slide'),cur(),S.black)}
+ if(mode=='output'){ovShow();if(S.roll)return rollRender();trkO.step(S.i,performance.now());unroll();paint($('#out .slide'),cur(),S.black);
+  if(S.fade&&fadeI!==S.i&&fadeI!==null){const x=$('#out .tx');x.classList.remove('fi');void x.offsetWidth;x.classList.add('fi')}fadeI=S.i;return}
  if(mode=='stage'){paint($('#sc'),cur(),S.black);paint($('#sn'),S.slides[S.i+1]||null);tickOv();return}
  const L=$('#list');L.innerHTML='';
- S.slides.forEach((s,i)=>{const d=mk();d.className+=' th'+(i==S.i?' cur':'');d.insertAdjacentHTML('afterbegin','<b>'+(i+1)+'</b>');paint(d,s);d.onclick=()=>go(i);
+ S.slides.forEach((s,i)=>{const d=mk();d.className+=' th'+(i==S.i?' cur':'');d.insertAdjacentHTML('afterbegin','<b>'+(i+1)+'</b>');if(s.sec){const e=document.createElement('i');e.className='sc';e.textContent=s.sec;d.appendChild(e)}paint(d,s);d.onclick=()=>go(i);
   d.draggable=true;d.ondragstart=e=>{dragI=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'};
   d.ondragover=e=>{e.preventDefault();d.classList.add('dov')};d.ondragleave=()=>d.classList.remove('dov');
   d.ondrop=e=>{e.preventDefault();d.classList.remove('dov');if(dragI>=0)move(dragI,i);dragI=-1};L.appendChild(d)});
+ const ss=$('#secsel'),secs=S.slides.map((s,i)=>s.sec?[i,s.sec]:null).filter(Boolean);ss.style.display=secs.length?'':'none';
+ ss.innerHTML=secs.map(([i,n])=>`<option value="${i}">▸ ${n.replace(/[<&]/g,'')}</option>`).join('');
+ let at=0;secs.forEach(([i],k)=>{if(i<=S.i)at=k});if(secs.length)ss.selectedIndex=at;
  paint($('#prev'),cur(),S.black);$('#bk').classList.toggle('on',S.black);$('#ltb').classList.toggle('on',!!(S.lt&&S.lt.on));
 }
 // ---- undo / redo (images are stored by reference so history stays small)
@@ -159,14 +179,15 @@ const SNAP=()=>JSON.stringify(S,(k,v)=>k=='img'&&v?ref(v):v);
 const UNSNAP=j=>JSON.parse(j,(k,v)=>k=='img'&&typeof v=='string'&&v.startsWith('@@')?imgArr[+v.slice(2)]:v);
 const HST={u:[],r:[],k:'',t:0};
 function snap(key){const n=Date.now();if(key&&key===HST.k&&n-HST.t<1500){HST.t=n;return}HST.k=key||'';HST.t=n;HST.u.push(SNAP());if(HST.u.length>60)HST.u.shift();HST.r=[]}
-function restore(j){const n=sane(UNSNAP(j));if(!n)return;n.roll=S.roll;n.lt=S.lt;n.tm=S.tm;S=n;HST.k='';fill();upd()}
+function restore(j){const n=sane(UNSNAP(j));if(!n)return;n.roll=S.roll;n.fade=S.fade;n.lt=S.lt;n.tm=S.tm;S=n;HST.k='';fill();upd()}
 function undo(){if(!HST.u.length)return;HST.r.push(SNAP());restore(HST.u.pop())}
 function redo(){if(!HST.r.length)return;HST.u.push(SNAP());restore(HST.r.pop())}
 function move(from,to){if(from===to||to<0||to>=S.slides.length||from<0||from>=S.slides.length)return;snap();const[x]=S.slides.splice(from,1);S.slides.splice(to,0,x);S.i=to;fill();upd()}
-function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;
+function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;$('#fadec').checked=!!S.fade;$('#sec').value=s.sec||'';
  $('#al').value=s.al;$('#va').value=s.va;$('#ff').value=s.ff;$('#sh').value=s.sh}
 const warn=m=>{const e=$('#warn');if(e)e.textContent=m};
 let svT=0;function save(){try{localStorage.pres=JSON.stringify(S);warn('')}catch(e){warn('⚠ Not saved (storage full). Export JSON now.')}}
+addEventListener('beforeunload',()=>{if(!mode)save()});addEventListener('visibilitychange',()=>{if(!mode&&document.hidden)save()});
 function sync(){clearTimeout(svT);svT=setTimeout(save,400);
  for(let i=wins.length-1;i>=0;i--){if(wins[i].closed)wins.splice(i,1);else wins[i].postMessage({S},'*')}}
 function upd(){show();sync()}
@@ -204,7 +225,8 @@ else{
  $('#dup').onclick=()=>{snap();S.slides.splice(S.i+1,0,{...cur()});go(S.i+1)};
  $('#del').onclick=()=>{if(S.slides.length<2)return alert('A presentation needs at least one slide.');
   if(!confirm('Delete slide '+(S.i+1)+'? (You can undo with Ctrl+Z.)'))return;snap();S.slides.splice(S.i,1);go(Math.min(S.i,S.slides.length-1))};
- $('#rollc').onchange=e=>{S.roll=e.target.checked;upd()};
+ $('#rollc').onchange=e=>{S.roll=e.target.checked;upd()};$('#fadec').onchange=e=>{S.fade=e.target.checked;upd()};
+ $('#secsel').onchange=e=>go(+e.target.value);$('#sec').oninput=e=>{snap('sec'+S.i);cur().sec=e.target.value.slice(0,60);upd()};
  $('#t').oninput=e=>{snap('t'+S.i);cur().t=e.target.value;upd()};
  $('#bg').oninput=e=>{snap('bg'+S.i);cur().bg=e.target.value;cur().img='';upd()};
  $('#c').oninput=e=>{snap('c'+S.i);cur().c=e.target.value;upd()};
@@ -221,13 +243,82 @@ else{
  $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='presentation.json';a.click()};
  $('#imp').onclick=()=>$('#impf').click();
  $('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let n=null;try{n=sane(JSON.parse(await f.text()),true)}catch(x){}
-  if(!n)return alert('That file is not a valid presentation, so nothing was changed.');snap();n.roll=S.roll;S=n;fill();upd()};
+  if(!n)return alert('That file is not a valid presentation, so nothing was changed.');snap();n.roll=S.roll;n.fade=S.fade;S=n;fill();upd()};
  // overlays
  $('#ltb').onclick=()=>{S.lt={on:!(S.lt&&S.lt.on),l1:$('#lt1').value,l2:$('#lt2').value};upd()};
  $('#lt1').oninput=$('#lt2').oninput=()=>{if(S.lt&&S.lt.on){S.lt.l1=$('#lt1').value;S.lt.l2=$('#lt2').value;upd()}};
  $('#tms').onclick=()=>{const m=parseFloat($('#tmin').value);if(!(m>0))return;S.tm={on:true,end:Date.now()+m*60000,label:$('#tml').value.slice(0,100)};upd()};
  $('#tmx').onclick=()=>{S.tm={on:false,end:0,label:''};upd();$('#tmst').textContent=''};
  setInterval(tickOv,250);
+
+ // ---- insert helpers, library (songs + saved decks), scripture
+ const styleOf=s=>({bg:s.bg,c:s.c,fs:s.fs,al:s.al,va:s.va,ff:s.ff,sh:s.sh,img:s.img});
+ function insertSlides(arr,name){if(!arr.length)return;snap();arr=arr.map((o,k)=>({...def(),...styleOf(cur()),...o,sec:k==0?(name||o.sec||''):(o.sec||'')}));
+  S.slides.splice(S.i+1,0,...arr);go(S.i+1)}
+ let LIB={songs:{},decks:{}};try{const x=JSON.parse(localStorage.lib);if(x&&x.songs&&x.decks)LIB=x}catch(e){}
+ const saveLib=()=>{try{localStorage.lib=JSON.stringify(LIB);return true}catch(e){$('#lib_msg').textContent='⚠ Could not save the library (storage full).';return false}};
+ const libMsg=m=>$('#lib_msg').textContent=m;
+ function fillLib(sel){const o=[...Object.keys(LIB.songs).sort().map(n=>['song:'+n,'♪ '+n]),...Object.keys(LIB.decks).sort().map(n=>['deck:'+n,'▤ '+n])];
+  $('#lib_sel').innerHTML=o.length?o.map(([v,l])=>`<option value="${v.replace(/"/g,'&quot;')}">${l.replace(/[<&]/g,'')}</option>`).join(''):'<option value="">(nothing saved yet)</option>';if(sel)$('#lib_sel').value=sel}
+ function parseSong(text){const secs=[],map={};let c={n:'',l:[]};const push=()=>{if(c.l.join('').trim()||c.n){secs.push(c);map[c.n.toLowerCase()]=c}};
+  text.split(/\r?\n/).forEach(l=>{const m=/^\s*\[(.+?)\]\s*$/.exec(l);if(m){push();c={n:m[1].trim(),l:[]}}else c.l.push(l)});push();return{secs,map}}
+ function songSlides(sg){const{secs,map}=parseSong(sg.text||'');let seq=secs;
+  if((sg.order||'').trim()){const o=sg.order.split(/[,>→]/).map(x=>x.trim().toLowerCase()).filter(Boolean).map(x=>map[x]).filter(Boolean);if(o.length)seq=o}
+  const lpp=+sg.lpp||0,out=[];
+  seq.forEach(sec=>{sec.l.join('\n').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).forEach(b=>{const ls=b.split('\n');
+   if(!lpp)out.push({t:b});else for(let i=0;i<ls.length;i+=lpp)out.push({t:ls.slice(i,i+lpp).join('\n')})})});
+  return out}
+ $('#lib_save').onclick=()=>{const n=$('#lib_name').value.trim().slice(0,60);if(!n)return libMsg('Give it a name first.');
+  if($('#lib_kind').value=='deck'){LIB.decks[n]=S.slides.map(s=>({...s,img:''}))}
+  else{if(!$('#lib_text').value.trim())return libMsg('Paste the lyrics first.');LIB.songs[n]={text:$('#lib_text').value,order:$('#lib_order').value,lpp:+$('#lib_lpp').value}}
+  if(saveLib()){fillLib(($('#lib_kind').value=='deck'?'deck:':'song:')+n);libMsg('Saved “'+n+'”.')}};
+ $('#lib_ins').onclick=()=>{const v=$('#lib_sel').value;if(!v)return;const[k,...r]=v.split(':'),n=r.join(':');
+  if(k=='song'&&LIB.songs[n]){const a=songSlides(LIB.songs[n]);if(!a.length)return libMsg('That song has no lyrics.');insertSlides(a,n);libMsg('Inserted '+a.length+' slides.')}
+  else if(k=='deck'&&LIB.decks[n]){const t=sane({slides:LIB.decks[n]},true);if(!t)return libMsg('That saved deck is damaged.');insertSlides(t.slides.map(s=>({...s})),n);libMsg('Inserted '+t.slides.length+' slides.')}};
+ $('#lib_edit').onclick=()=>{const v=$('#lib_sel').value,n=v.slice(5);if(v.startsWith('song:')&&LIB.songs[n]){const s=LIB.songs[n];$('#lib_name').value=n;$('#lib_kind').value='song';$('#lib_text').value=s.text;$('#lib_order').value=s.order||'';$('#lib_lpp').value=s.lpp||0}else libMsg('Only songs can be edited here.')};
+ $('#lib_del').onclick=()=>{const v=$('#lib_sel').value,k=v.split(':')[0],n=v.slice(k.length+1);if(!v||!confirm('Delete “'+n+'” from the library?'))return;delete(k=='song'?LIB.songs:LIB.decks)[n];saveLib();fillLib()};
+ fillLib();
+ // scripture (KJV, bundled kjv.js loaded on first use)
+ const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');
+ const AB={gn:'Genesis',ex:'Exodus',lv:'Leviticus',nm:'Numbers',dt:'Deuteronomy',jb:'Job',ps:'Psalms',pr:'Proverbs',is:'Isaiah',jn:'John',mt:'Matthew',mk:'Mark',lk:'Luke',ac:'Acts',ro:'Romans',ga:'Galatians',ep:'Ephesians',php:'Philippians',cl:'Colossians',he:'Hebrews',ja:'James',re:'Revelation',psalm:'Psalms',song:'Song of Solomon',songofsongs:'Song of Solomon',sos:'Song of Solomon',ecc:'Ecclesiastes',rev:'Revelation'};
+ function findBook(tok){const t=norm(tok);if(!t)return null;if(AB[t])return AB[t];const ns=window.KJV.map(b=>[b[0],norm(b[0])]);
+  const ex=ns.find(([,n])=>n==t);if(ex)return ex[0];if(t.length<3)return null;const p=ns.find(([,n])=>n.startsWith(t));return p?p[0]:null}
+ function parseRef(s){const m=/^\s*((?:[1-3]\s*)?[a-z][a-z. ]*?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?\s*$/i.exec(s);if(!m)return null;
+  const bk=findBook(m[1]);if(!bk)return{err:'Book “'+m[1].trim()+'” not found.'};
+  const b=window.KJV.find(x=>x[0]==bk),ch=+m[2];if(!b[1][ch-1])return{err:bk+' has no chapter '+ch+'.'};
+  const vs=b[1][ch-1],a=m[3]?+m[3]:1,z=m[3]?(m[4]?+m[4]:+m[3]):vs.length;
+  if(a<1||a>vs.length)return{err:bk+' '+ch+' has only '+vs.length+' verses.'};const e=Math.min(z,vs.length);if(e<a)return{err:'Verse range is backwards.'};
+  return{bk,ch,a,e,vs:vs.slice(a-1,e).map((t,i)=>[a+i,t])}}
+ function scrSlides(r,n){const refTxt=(a,e)=>(r.bk=='Psalms'?'Psalm':r.bk)+' '+r.ch+':'+(a==e?a:a+'–'+e);
+  const groups=[];let g=[];
+  r.vs.forEach(v=>{if(n>0){g.push(v);if(g.length>=n){groups.push(g);g=[]}}else{const len=g.reduce((x,y)=>x+y[1].length,0);if(g.length&&len+v[1].length>230){groups.push(g);g=[]}g.push(v)}});if(g.length)groups.push(g);
+  return groups.map(g=>{const body=g.map(v=>g.length>1?v[0]+' '+v[1]:v[1]).join(' '),len=body.length;
+   return{t:body+'\n— '+refTxt(g[0][0],g[g.length-1][0])+' (KJV)',ff:'serif',al:'left',fs:len<120?8:len<220?6.5:len<340?5.5:4.5}})}
+ $('#scr_add').onclick=async()=>{const m=$('#scr_msg');m.textContent='';
+  try{if(!window.KJV)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='kjv.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}catch(e){return m.textContent='Could not load the Bible text (kjv.js is missing from the app).'}
+  const r=parseRef($('#scr_ref').value);if(!r)return m.textContent='Try a reference like John 3:16-18 or Psalm 23.';if(r.err)return m.textContent=r.err;
+  const a=scrSlides(r,+$('#scr_n').value);insertSlides(a,(r.bk=='Psalms'?'Psalm':r.bk)+' '+r.ch+(r.vs.length==1?':'+r.a:''));m.textContent='Added '+a.length+' slide'+(a.length>1?'s':'')+'.'};
+ $('#scr_ref').onkeydown=e=>{if(e.key=='Enter')$('#scr_add').click()};
+
+ // paste-your-own verses: splits on sequential verse numbers, builds styled slides labelled with the translation
+ function splitVerses(txt,start){txt=txt.replace(/\s+/g,' ').trim();
+  const find=(k,from)=>{const re=new RegExp('(^|[\\s“"‘\'(])'+k+'(?=\\s*[A-Za-z“"‘\'(—])','g');re.lastIndex=from;const m=re.exec(txt);return m?{i:m.index+m[1].length,len:String(k).length}:null};
+  if(start==null){const l=/^\s*(\d{1,3})(?=\s*[A-Za-z“"‘'(])/.exec(txt);if(l)start=+l[1]}
+  let n=start,f=n==null?null:find(n,0);
+  if(!f||f.i>12){const ss=txt.split(/(?<=[.!?”"])\s+/).filter(Boolean);return ss.map(s=>[null,s])}
+  const st=[];let p=0;while(f){st.push([n,f.i,f.len]);p=f.i+f.len;n++;f=find(n,p)}
+  return st.map(([k,i,len],j)=>[k,txt.slice(i+len,j+1<st.length?st[j+1][1]:undefined).trim()])}
+ $('#pv_tr').value=localStorage.pvtr||'NIV';
+ $('#pv_add').onclick=()=>{const m=$('#pv_msg'),txt=$('#pv_text').value.trim(),ref=$('#pv_ref').value.trim(),tr=($('#pv_tr').value.trim()||'NIV').slice(0,12);
+  if(!txt)return m.textContent='Paste some verses first.';if(!ref)return m.textContent='Type the reference (e.g. John 3:16-18) so it can be shown on the slide.';
+  try{localStorage.pvtr=tr}catch(e){}
+  const r=/^(.*?\d+)\s*[:.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*$/.exec(ref),base=r?r[1].trim():ref,start=r?+r[2]:null;
+  const vs=splitVerses(txt,start),n=+$('#pv_n').value,groups=[];let g=[];
+  vs.forEach(v=>{if(n>0){g.push(v);if(g.length>=n){groups.push(g);g=[]}}else{const len=g.reduce((x,y)=>x+y[1].length,0);if(g.length&&len+v[1].length>230){groups.push(g);g=[]}g.push(v)}});if(g.length)groups.push(g);
+  const a=groups.map(g=>{const nums=g[0][0]!=null,body=g.map(v=>g.length>1&&nums?v[0]+' '+v[1]:v[1]).join(' '),len=body.length;
+   const lab=nums?base+':'+g[0][0]+(g[g.length-1][0]!=g[0][0]?'–'+g[g.length-1][0]:''):ref;
+   return{t:body+'\n— '+lab+' ('+tr+')',ff:'serif',al:'left',fs:len<120?8:len<220?6.5:len<340?5.5:4.5}});
+  insertSlides(a,base+(a.length==1&&r&&!r[3]?':'+r[2]:''));m.textContent='Added '+a.length+' slide'+(a.length>1?'s':'')+'. Check the wording against your Bible before using it.'};
  // devices + views
  let scr=[];const fillSel=(q,a)=>$(q).innerHTML=a.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
  $('#det').onclick=async()=>{
@@ -279,13 +370,15 @@ else{
    g.font='700 281px system-ui,sans-serif';g.fillText(fmtT(tm.end-Date.now()),640,tm.label?390:360);
    if(tm.label){g.font='700 51px system-ui,sans-serif';g.fillStyle='#bbb';g.fillText(tm.label,640,560)}g.restore()}}
  // CANVAS-END
- function draw(){const s=cur(),T=trkC.step(S.i,performance.now());
+ let fdI=null,fdT=0,fdP=null;
+ function fadeStep(s,now){if(fdI===null)fdI=S.i;if(S.fade&&S.i!==fdI){fdT=now;fdP=S.slides[fdI]?S.slides[fdI].bg:s.bg}fdI=S.i;return S.fade?Math.min(1,(now-fdT)/350):1}
+ function draw(){const s=cur(),now=performance.now(),T=trkC.step(S.i,now),fe=fadeStep(s,now);
   if(S.roll&&!S.black){drawRoll(s,T);return drawOv()}
-  g.fillStyle=S.black?'#000':s.bg;g.fillRect(0,0,1280,720);if(S.black)return;
+  g.fillStyle=S.black?'#000':(fe<1&&fdP?lerpc(fdP,s.bg,fe):s.bg);g.fillRect(0,0,1280,720);if(S.black)return;
   if(s.img)drawImg(s.img);
   const b=binfo(s),h=b.px*1.2,n=b.ls.length;
   const y0=s.va=='top'?51.2+h/2:s.va=='bottom'?720-51.2-n*h+h/2:360-(n-1)/2*h;
-  lines(b,s,640,y0);drawOv()}
+  g.globalAlpha=fe;lines(b,s,640,y0);g.globalAlpha=1;drawOv()}
  // ---- Facebook Live (desktop app): status, audio meter, auto-reconnect
  const setSt=(m,c)=>{const e=$('#st');e.textContent=m;e.style.color=c=='bad'?'#ff6b6b':c=='warn'?'#ffc14d':c=='ok'?'#3ecf8e':''};
  const fmtD=s=>[s/3600|0,(s/60|0)%60,s%60|0].map(n=>String(n).padStart(2,'0')).join(':');
