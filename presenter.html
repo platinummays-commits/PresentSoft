@@ -162,7 +162,7 @@ else{
    else if(m.state=='none'){if(manual)u.textContent='Up to date';setTimeout(()=>{if(u.textContent=='Up to date')u.textContent=''},4000)}
    else if(m.state=='busy')u.textContent='Not checking while streaming';
    else if(m.state=='dev')u.textContent='Updates work in the installed app only';
-   else if(m.state=='error')u.textContent=manual?'Update check failed':''});
+   else if(m.state=='error'){u.textContent='Update failed'+(m.message?': '+m.message:'');u.title=m.message||''}});
   b.onclick=async()=>{if(!await native.installUpdate())u.textContent='Can’t restart while streaming'};
   $('#chk').onclick=()=>{manual=true;u.textContent='Checking…';native.checkUpdate()};
  }else $('#aboutrow').style.display='none';
