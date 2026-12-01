@@ -18,7 +18,9 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);m
 .blk::after{content:"";position:absolute;inset:0;background:#000}
 #prev{max-width:760px;border:1px solid var(--l);border-radius:8px}
 textarea#t{width:100%;height:110px;margin:10px 0 6px}
-small,#st,#upd{color:var(--m)}#fsn{width:60px}#upd{font-size:12px}
+small,#st,#upd{color:var(--m)}#fsn{width:60px}.chk{display:flex;gap:4px;align-items:center;color:var(--m);cursor:pointer}
+.slide.roll .tx{display:none}.slide.roll{transition:background-color .6s}
+.rb{position:absolute;left:50%;width:86%;text-align:center;font-weight:700;line-height:1.2;white-space:pre-wrap;font-size:calc(var(--fs,8)*1cqw);text-shadow:0 .2cqw .6cqw #0008;will-change:transform,opacity}#upd{font-size:12px}
 body.output #app,body.stage #app{display:none}body:not(.output) #out,body:not(.stage) #stg{display:none}
 body.output,body.stage{background:#000;overflow:hidden}
 #out .slide{width:100vw;height:100vh;aspect-ratio:auto}
@@ -27,7 +29,7 @@ body.output,body.stage{background:#000;overflow:hidden}
 </style>
 <div id="app">
 <header><h1>Presenter <small id="ver"></small></h1><span id="upd"></span><button id="updb" hidden></button>
-<button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button>
+<button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button><label class="chk" title="Show the next lyrics underneath, and slide them up when you advance"><input type="checkbox" id="rollc"> Lyric roll</label>
 <button id="addb">+ Slide</button><button id="dup">Duplicate</button><button id="del">Delete</button></header>
 <aside id="list"></aside>
 <main><div class="slide" id="prev"><div class="tx"></div></div>
@@ -37,7 +39,7 @@ body.output,body.stage{background:#000;overflow:hidden}
 <button id="imb">Image…</button><button id="imc">Clear image</button><input type="file" id="imf" accept="image/*" hidden></div>
 <h2>Bulk add (blank line = new slide)</h2><textarea id="bulk" style="width:100%;height:90px" placeholder="Paste lyrics or notes…"></textarea>
 <div class="row"><button id="bulkb">Add as slides</button><button id="exp">Export JSON</button><button id="imp">Import JSON</button><input type="file" id="impf" hidden></div>
-<small>Keys: ← → Space to advance, B for black. Output window: F or double-click for fullscreen, Esc to exit fullscreen / close it.</small></main>
+<small>Keys: ← → Space to advance, B for black. Lyric roll (tick the box at the top) shows the next slide underneath and slides it up. Output window: F or double-click for fullscreen, Esc to exit fullscreen / close it.</small></main>
 <aside>
 <h2>Views</h2>
 <div class="row"><select id="scr"><option>Click “Detect devices”</option></select></div>
@@ -66,15 +68,46 @@ let S;try{S=JSON.parse(localStorage.pres)}catch(e){}
 S=S||{i:0,black:false,slides:[{...def(),t:'Welcome'},{...def(),t:'Amazing grace,\nhow sweet the sound',bg:'#1b3a2b'}]};
 const cur=()=>S.slides[S.i];
 const mk=()=>{const d=document.createElement('div');d.className='slide';d.innerHTML='<div class="tx"></div>';return d};
+// ROLL-CORE-START
+const ROLL_MS=650,ROLE={cur:{y:.4,o:1},nxt:{y:.82,o:.55},below:{y:1.12,o:0},gone:{y:-.22,o:0}};
+const BASE={cur:'cur',gone:'cur',nxt:'nxt',below:'nxt'},KM={cur:1,nxt:.5},HM={cur:.52,nxt:.22},MU={cur:1,gone:.8,nxt:1,below:.8};
+const kOf=(r,hf)=>{const b=BASE[r];return Math.min(KM[b],HM[b]/Math.max(hf,.01))*MU[r]};
+const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+function mkTrack(){let last=null,a=null,t0=0;return{step(i,now){
+ if(last===null)last=i;else if(i!==last){a=i===last+1?last:null;t0=now;last=i}
+ if(a==null)return{a:null,e:1,done:true};
+ const r=Math.min(1,(now-t0)/ROLL_MS);if(r>=1){a=null;return{a:null,e:1,done:true}}
+ return{a,e:ease(r),done:false}}}}
+function rollPlan(i,a){const sl=S.slides,L=[];if(a!=null&&!sl[a])a=null;
+ if(a!=null){L.push({i:a,f:'cur',t:'gone'},{i,f:'nxt',t:'cur'});if(sl[i+1])L.push({i:i+1,f:'below',t:'nxt'})}
+ else{L.push({i,f:'cur',t:'cur'});if(sl[i+1])L.push({i:i+1,f:'nxt',t:'nxt'})}
+ return L}
+function bst(it,hf,e){const f=ROLE[it.f],t=ROLE[it.t],kf=kOf(it.f,hf),kt=kOf(it.t,hf);return{y:f.y+(t.y-f.y)*e,o:f.o+(t.o-f.o)*e,k:kf+(kt-kf)*e}}
+// ROLL-CORE-END
+// Output window: current lyrics + next-slide preview that rolls up
+const rb={};let raf=0;const trkO=mkTrack();
+function unroll(){cancelAnimationFrame(raf);const sl=$('#out .slide');sl.classList.remove('roll');for(const k in rb){rb[k].remove();delete rb[k]}}
+function rollRender(){
+ const sl=$('#out .slide'),H=sl.clientHeight||1,T=trkO.step(S.i,performance.now()),s=cur();
+ sl.classList.add('roll');sl.classList.toggle('blk',!!S.black);
+ sl.style.background=s.img?`center/cover url("${s.img}")`:s.bg;
+ const plan=rollPlan(S.i,T.a),keep={};
+ plan.forEach(it=>{keep[it.i]=1;const d=S.slides[it.i];let el=rb[it.i];
+  if(!el){el=rb[it.i]=document.createElement('div');el.className='rb';sl.appendChild(el)}
+  const sig=d.t+'|'+d.fs+'|'+d.c+'|'+H;
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;el.textContent=d.t;el.style.setProperty('--fs',d.fs);el.style.color=d.c;el._hf=el.offsetHeight/H}
+  const st=bst(it,el._hf,T.e);el.style.top=st.y*100+'%';el.style.opacity=st.o;el.style.transform=`translate(-50%,-50%) scale(${st.k})`});
+ for(const k in rb)if(!keep[k]){rb[k].remove();delete rb[k]}
+ cancelAnimationFrame(raf);if(!T.done)raf=requestAnimationFrame(rollRender)}
 function paint(el,s,blk){el.style.background=s?(s.img?`center/cover url("${s.img}")`:s.bg):'#000';el.style.color=s?s.c:'#fff';const x=el.firstChild;x.style.setProperty('--fs',s?s.fs:8);x.textContent=s?s.t:'';el.classList.toggle('blk',!!blk)}
 function show(){
- if(mode=='output')return paint($('#out .slide'),cur(),S.black);
+ if(mode=='output'){if(S.roll)return rollRender();trkO.step(S.i,performance.now());unroll();return paint($('#out .slide'),cur(),S.black)}
  if(mode=='stage'){paint($('#sc'),cur(),S.black);paint($('#sn'),S.slides[S.i+1]||null);return}
  const L=$('#list');L.innerHTML='';
  S.slides.forEach((s,i)=>{const d=mk();d.className+=' th'+(i==S.i?' cur':'');d.insertAdjacentHTML('afterbegin','<b>'+(i+1)+'</b>');paint(d,s);d.onclick=()=>go(i);L.appendChild(d)});
  paint($('#prev'),cur(),S.black);$('#bk').classList.toggle('on',S.black);
 }
-function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs}
+function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll}
 function sync(){try{localStorage.pres=JSON.stringify(S)}catch(e){}
  for(let i=wins.length-1;i>=0;i--){if(wins[i].closed)wins.splice(i,1);else wins[i].postMessage({S},'*')}}
 function upd(){show();sync()}
@@ -86,13 +119,14 @@ addEventListener('keydown',e=>{
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(e.key==' ')e.preventDefault();key(e.key)});
 function toggleFs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
-if(mode){ondblclick=toggleFs;opener&&opener.postMessage({ready:1},'*');
+if(mode){ondblclick=toggleFs;addEventListener('resize',()=>{if(mode=='output'&&S.roll)rollRender()});opener&&opener.postMessage({ready:1},'*');
  if(mode=='stage')setInterval(()=>$('#clk').textContent=new Date().toLocaleTimeString(),500)}
 else{
  $('#prv').onclick=()=>go(S.i-1);$('#nxt').onclick=()=>go(S.i+1);$('#bk').onclick=()=>key('b');
  $('#addb').onclick=()=>{S.slides.splice(S.i+1,0,{...cur(),t:''});go(S.i+1)};
  $('#dup').onclick=()=>{S.slides.splice(S.i+1,0,{...cur()});go(S.i+1)};
  $('#del').onclick=()=>{if(S.slides.length>1){S.slides.splice(S.i,1);go(Math.min(S.i,S.slides.length-1))}};
+ $('#rollc').onchange=e=>{S.roll=e.target.checked;upd()};
  $('#t').oninput=e=>{cur().t=e.target.value;upd()};
  $('#bg').oninput=e=>{cur().bg=e.target.value;cur().img='';upd()};
  $('#c').oninput=e=>{cur().c=e.target.value;upd()};
@@ -127,8 +161,24 @@ else{
  // stream
  const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const g=cv.getContext('2d');
  function wrap(t,w){const o=[];t.split('\n').forEach(p=>{let l='';p.split(' ').forEach(x=>{const n=l?l+' '+x:x;if(g.measureText(n).width>w&&l){o.push(l);l=x}else l=n});o.push(l)});return o}
- function draw(){const s=cur();g.fillStyle=S.black?'#000':s.bg;g.fillRect(0,0,1280,720);if(S.black)return;
-  if(s.img){let im=imgs[s.img];if(!im){im=imgs[s.img]=new Image();im.src=s.img}if(im.complete)g.drawImage(im,0,0,1280,720)}
+ // CANVAS-START
+ function drawImg(src){let im=imgs[src];if(!im){im=imgs[src]=new Image();im.src=src}
+  if(im.complete&&im.naturalWidth){const k=Math.max(1280/im.naturalWidth,720/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;g.drawImage(im,(1280-w)/2,(720-h)/2,w,h)}}
+ const hx=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return[0,0,0];const n=parseInt(m[1],16);return[n>>16,n>>8&255,n&255]};
+ const lerpc=(a,b,e)=>{const A=hx(a),B=hx(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*e)).join(',')+')'};
+ function binfo(s){const px=s.fs*12.8;g.font=`700 ${px}px system-ui,sans-serif`;const ls=wrap(s.t,1100);return{ls,px,hf:ls.length*px*1.2/720}}
+ const trkC=mkTrack();
+ function drawRoll(s,T){const a=(T.a!=null&&S.slides[T.a])?T.a:null,p=a!=null?S.slides[a]:s;
+  g.globalAlpha=1;g.fillStyle=lerpc(p.bg,s.bg,T.e);g.fillRect(0,0,1280,720);
+  const bs=T.e<.5?p:s;if(bs.img)drawImg(bs.img);
+  rollPlan(S.i,a).forEach(it=>{const d=S.slides[it.i],b=binfo(d),st=bst(it,b.hf,T.e);
+   g.save();g.globalAlpha=st.o;g.translate(640,st.y*720);g.scale(st.k,st.k);g.fillStyle=d.c;g.textAlign='center';g.textBaseline='middle';
+   b.ls.forEach((l,j)=>g.fillText(l,0,(j-(b.ls.length-1)/2)*b.px*1.2));g.restore()})}
+ // CANVAS-END
+ function draw(){const s=cur(),T=trkC.step(S.i,performance.now());
+  if(S.roll&&!S.black)return drawRoll(s,T);
+  g.fillStyle=S.black?'#000':s.bg;g.fillRect(0,0,1280,720);if(S.black)return;
+  if(s.img)drawImg(s.img);
   const px=s.fs*12.8;g.font=`700 ${px}px system-ui,sans-serif`;g.fillStyle=s.c;g.textAlign='center';g.textBaseline='middle';
   const ls=wrap(s.t,1100),h=px*1.2;ls.forEach((l,i)=>g.fillText(l,640,360+(i-(ls.length-1)/2)*h))}
  let ws,rec,tm,ac;const st=m=>$('#st').textContent=m;
