@@ -1,7 +1,7 @@
 {
   "name": "presenter",
   "productName": "Presenter",
-  "version": "1.0.7",
+  "version": "1.0.13",
   "description": "Slides, multi-view output and Facebook Live streaming",
   "main": "main.js",
   "scripts": {
@@ -21,10 +21,15 @@
     "files": [
       "main.js",
       "preload.js",
+      "remote.js",
+      "media.js",
+      "relink.js",
       "presenter.html",
       "package.json",
       "build/icon.png",
-      "kjv.js"
+      "kjv.js",
+      "web.js",
+      "qr.js"
     ],
     "asarUnpack": [
       "node_modules/ffmpeg-static/**"
@@ -33,7 +38,15 @@
       "target": "nsis"
     },
     "mac": {
-      "target": "dmg"
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Presenter needs the microphone to include audio in the live stream."
+      },
+      "artifactName": "Presenter-${version}-mac-${arch}.${ext}",
+      "category": "public.app-category.productivity"
     },
     "linux": {
       "target": "AppImage"
@@ -47,6 +60,7 @@
     ],
     "nsis": {
       "artifactName": "Presenter-Setup-${version}.${ext}"
-    }
+    },
+    "afterPack": "build/adhoc-sign.js"
   }
 }
