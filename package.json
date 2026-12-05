@@ -1,7 +1,7 @@
 {
   "name": "presenter",
   "productName": "Presenter",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "Slides, multi-view output and Facebook Live streaming",
   "main": "main.js",
   "scripts": {
