@@ -3,9 +3,27 @@
 <style>
 :root{--bg:#14161a;--p:#1d2026;--t:#e8e8ea;--m:#8b90a0;--a:#4c8dff;--l:#2c313a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
-#app{height:100vh;display:grid;grid-template-columns:220px 1fr 310px;grid-template-rows:auto 1fr}
-header{grid-column:1/4;display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}
+#app{height:100vh;display:grid;grid-template-columns:220px 1fr;grid-template-rows:auto auto 1fr}
+header{grid-column:1/3;display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}
 header h1{font-size:15px;margin:0 8px 0 0}header h1+span{margin-right:auto}
+[hidden]{display:none!important}
+.grp{display:flex;gap:6px;align-items:center;padding-left:12px;border-left:1px solid var(--l)}
+#livebar{grid-column:1/3;display:flex;gap:10px;align-items:center;padding:6px 12px;background:#181b21;border-bottom:1px solid var(--l)}
+#livebar .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m)}
+#livebar #key{width:230px}#livebar #go{padding:7px 20px;font-weight:700;background:#1f6f4a;border-color:#2a8f61}#livebar #go:hover{border-color:#5fd39b}
+#livebar #go.on{background:#c0392b;border-color:#c0392b}#livebar #st{font-weight:600}
+#livebar #meter{width:160px;margin:0;flex:none}
+#tabs{display:flex;gap:2px;margin-bottom:14px;border-bottom:1px solid var(--l)}
+#tabs button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 22px;color:var(--m);font-size:14px;font-weight:600}
+#tabs button:hover{color:var(--t)}#tabs button.on{color:var(--t);border-bottom-color:var(--a);background:transparent}
+.tab{max-width:920px}
+#tab-edit .row>#tpn{max-width:none!important;flex:1 1 130px;min-width:130px}
+@media(min-width:1180px){#tab-lib,#tab-live{max-width:1400px;column-count:2;column-gap:16px}#tab-lib .card,#tab-live .card{break-inside:avoid}}
+#tab-edit{max-width:1400px}
+@media(max-width:1179px){#tab-edit #prev{max-width:520px}}#tab-edit #prev{max-width:none;width:100%}
+@media(min-width:1180px){#tab-edit:not([hidden]){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}#tab-edit .card{margin-bottom:0}}
+.card{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.card>h2:first-child{margin-top:0}
 button,select,input,textarea{background:#262b33;color:var(--t);border:1px solid var(--l);border-radius:6px;padding:6px 9px;font:inherit;max-width:100%}
 button{cursor:pointer}button:hover{border-color:var(--a)}button.on{background:var(--a);border-color:var(--a)}
 aside{overflow:auto;padding:10px;background:var(--p)}main{overflow:auto;padding:14px}
@@ -38,13 +56,11 @@ body.output,body.stage{background:#000;overflow:hidden}
 </style>
 <div id="app">
 <header><h1>Presenter <small id="ver"></small></h1><span id="upd"></span><button id="updb" hidden></button><span id="warn"></span><span id="vwarn" style="color:#ffc14d;font-size:12px;cursor:pointer" title="Click to re-check"></span>
-<select id="secsel" title="Jump to section" style="display:none"></select><input id="find" type="search" placeholder="Find slide… (Ctrl+F)" title="Type to jump to a slide by its text. Enter = next match, Shift+Enter = previous, Esc = clear" style="width:150px"><small id="findn" style="opacity:.7"></small><label class="chk" title="Fade between slides"><input type="checkbox" id="fadec"> Fade</label>
-<button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button>
-<button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button><label class="chk" title="Show the next lyrics underneath, and slide them up when you advance"><input type="checkbox" id="rollc"> Lyric roll</label>
-<button id="addb">+ Slide</button><button id="dup">Duplicate</button><button id="del">Delete</button><button id="mup" title="Move slide up">▲</button><button id="mdn" title="Move slide down">▼</button></header>
+<div class="grp"><select id="secsel" title="Jump to section" style="display:none"></select><input id="find" type="search" placeholder="Find slide… (Ctrl+F)" title="Type to jump to a slide by its text. Enter = next match, Shift+Enter = previous, Esc = clear" style="width:200px"><small id="findn" style="opacity:.7"></small></div><div class="grp"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button></div><div class="grp"><button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button></div><div class="grp"><label class="chk" title="Fade between slides"><input type="checkbox" id="fadec"> Fade</label><label class="chk" title="Show the next lyrics underneath, and slide them up when you advance"><input type="checkbox" id="rollc"> Lyric roll</label></div><div class="grp"><button id="addb">+ Slide</button><button id="dup">Duplicate</button><button id="del">Delete</button><button id="mup" title="Move slide up">▲</button><button id="mdn" title="Move slide down">▼</button></div></header>
+<div id="livebar"><span class="lbl">Facebook Live</span><input type="password" id="key" placeholder="Stream key" title="Paste the Facebook stream key here"><button id="go">Go live</button><span id="st">Idle</span><div id="meter" title="Stream audio level"><i></i></div></div>
 <aside id="list"></aside>
-<main><div class="slide" id="prev"><div class="tx"></div></div>
-<textarea id="t" placeholder="Slide text"></textarea>
+<main><nav id="tabs"><button data-tab="edit" class="on">Edit</button><button data-tab="lib">Library</button><button data-tab="live">Live</button></nav><section id="tab-edit" class="tab"><div class="slide" id="prev"><div class="tx"></div></div>
+<div class="card"><textarea id="t" placeholder="Slide text"></textarea>
 <div class="row"><input type="text" id="sec" placeholder="Section label for this slide (e.g. Song 1, Sermon) — shows in the list" style="flex:1"></div>
 <div class="row"><label>Background <input type="color" id="bg"></label><label>Text <input type="color" id="c"></label>
 <label>Size <input type="range" id="fs" min="3" max="16" step=".5"> <input type="number" id="fsn" min="1" max="40" step=".5"></label>
@@ -55,56 +71,54 @@ body.output,body.stage{background:#000;overflow:hidden}
 <label>Effect <select id="sh"><option value="soft">Soft shadow</option><option value="outline">Outline</option><option value="none">None</option></select></label></div>
 <div class="row"><label>Style <select id="tpl"></select></label><button id="tpa">Apply to slide</button><button id="tpall">Apply to all</button>
 <input type="text" id="tpn" placeholder="Name for current style" style="max-width:170px"><button id="tps">Save style</button></div>
-<small>Position applies when Lyric roll is off (rolling lyrics use fixed positions).</small>
-<h2>Scripture (KJV and WEB, work offline)</h2>
+<small>Position applies when Lyric roll is off (rolling lyrics use fixed positions).</small></div></section><section id="tab-lib" class="tab" hidden><div class="card"><h2>Scripture (KJV and WEB, work offline)</h2>
 <div class="row"><select id="scr_tr" title="Translation"><option value="KJV">KJV</option><option value="WEB">WEB</option></select><input type="text" id="scr_ref" placeholder="e.g. John 3:16-18, Psalm 23, 1 Cor 13:4-7" style="flex:1"><select id="scr_n"><option value="0">Auto split</option><option value="1">1 verse / slide</option><option value="2">2 verses / slide</option><option value="3">3 verses / slide</option></select><button id="scr_add">Add slides</button></div><small id="scr_msg"></small>
-<details open style="margin:6px 0"><summary>Paste your own verses (NIV or any translation)</summary>
+<details style="margin:6px 0"><summary>Paste your own verses (NIV or any translation)</summary>
 <div class="row" style="margin-top:6px"><input type="text" id="pv_ref" placeholder="Reference, e.g. John 3:16-18" style="flex:1"><input type="text" id="pv_tr" value="NIV" title="Translation label shown on the slide" style="width:80px"></div>
 <textarea id="pv_text" placeholder="Paste the verses here — verse numbers are fine and get tidied up." style="width:100%;height:90px"></textarea>
 <div class="row"><select id="pv_n"><option value="0">Auto split</option><option value="1">1 verse / slide</option><option value="2">2 verses / slide</option><option value="3">3 verses / slide</option></select><button id="pv_add">Add slides</button></div>
-<small id="pv_msg">Only paste text you are allowed to use. For the NIV, Biblica allows up to 500 verses, never a whole book, and “(NIV)” must follow each quotation.</small></details>
-<h2>Songs &amp; saved presentations</h2>
+<small id="pv_msg">Only paste text you are allowed to use. For the NIV, Biblica allows up to 500 verses, never a whole book, and “(NIV)” must follow each quotation.</small></details></div>
+<div class="card"><h2>Songs &amp; saved presentations</h2>
 <div class="row"><select id="lib_sel" style="flex:1"></select><button id="lib_ins">Insert after this slide</button><button id="lib_edit">Edit</button><button id="lib_del">Delete</button></div>
 <div class="row"><input type="text" id="lib_name" placeholder="Name" style="flex:1"><select id="lib_kind"><option value="song">Song (lyrics below)</option><option value="deck">Whole current deck</option></select><label>Lines/slide <select id="lib_lpp"><option value="0">Blank-line split</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label></div>
 <textarea id="lib_text" placeholder="Lyrics. Mark sections like [Verse 1] and [Chorus], then list the order below to repeat the chorus automatically." style="width:100%;height:120px"></textarea>
-<div class="row"><input type="text" id="lib_order" placeholder="Order (optional): Verse 1, Chorus, Verse 2, Chorus" style="flex:1"><button id="lib_save">Save</button></div><small id="lib_msg">Saved decks keep text, styles and images.</small>
-<h3 style="margin:10px 0 4px;font-size:13px">Services (a saved running order of songs and decks)</h3>
+<div class="row"><input type="text" id="lib_order" placeholder="Order (optional): Verse 1, Chorus, Verse 2, Chorus" style="flex:1"><button id="lib_save">Save</button></div><small id="lib_msg">Saved decks keep text, styles and images.</small></div>
+<div class="card"><h2>Services (a saved running order of songs and decks)</h2>
 <div class="row"><select id="sv_sel" style="flex:1"></select><button id="sv_ins" title="Insert every item, in order, after this slide">Insert whole service</button><button id="sv_edit">Edit</button><button id="sv_del">Delete</button></div>
 <div class="row"><input type="text" id="sv_name" placeholder="Service name (e.g. Sunday 10am)" style="flex:1"><button id="sv_add" title="Add the item chosen in the library list above">Add chosen item</button><button id="sv_save">Save service</button></div>
-<div id="sv_list" style="font-size:13px"></div><small id="sv_msg"></small>
-<h2>Bulk add (blank line = new slide)</h2><textarea id="bulk" style="width:100%;height:90px" placeholder="Paste lyrics or notes…"></textarea>
+<div id="sv_list" style="font-size:13px"></div><small id="sv_msg"></small></div>
+<div class="card"><h2>Bulk add (blank line = new slide)</h2><textarea id="bulk" style="width:100%;height:90px" placeholder="Paste lyrics or notes…"></textarea>
 <div class="row"><button id="bulkb">Add as slides</button><button id="exp">Export JSON</button><button id="imp">Import JSON</button><input type="file" id="impf" hidden></div>
 <div class="row" id="bkrow" hidden><button id="bko" title="Slides, library and templates are saved here automatically every few minutes">Open backups folder</button><button id="bkl" title="Pick one of the automatic backups from a list (newest first)">Recover older version…</button><button id="bkr" title="Put slides, library and templates back from a backup file">Restore backup…</button><input type="file" id="bkf" accept=".json" hidden><small id="bkm" style="opacity:.7"></small></div>
 <div class="row" id="bklrow" hidden><select id="bks" style="flex:1"></select><button id="bkgo">Restore this one</button><button id="bkcx">Cancel</button></div>
-<small>Keys: ← → Space to advance, B for black, Ctrl+Z / Ctrl+Y undo / redo. Drag slides in the left list to reorder. Output window: F or double-click for fullscreen, Esc to exit fullscreen / close it.</small></main>
-<aside>
-<h2>Views</h2>
+<small>Keys: ← → Space to advance, B for black, Ctrl+Z / Ctrl+Y undo / redo. Drag slides in the left list to reorder. Output window: F or double-click for fullscreen, Esc to exit fullscreen / close it.</small></div>
+</section><section id="tab-live" class="tab" hidden><div class="card"><h2>Views</h2>
 <div class="row"><select id="scr"><option>Click “Detect devices”</option></select></div>
 <div class="row"><button id="oo">Open Output</button><button id="os">Open Stage</button><button id="cv">Close views</button></div>
-<div class="row"><button id="det">Detect devices</button></div>
-<h2>Overlays</h2>
+<div class="row"><button id="det">Detect devices</button></div></div>
+<div class="card"><h2>Overlays</h2>
 <div class="row"><input type="text" id="lt1" placeholder="Lower third: name / verse"><input type="text" id="lt2" placeholder="Second line (optional)"></div>
 <div class="row"><button id="ltb">Show lower third</button></div>
 <div class="row"><input type="number" id="tmin" value="5" min="0.1" step="0.5" style="width:70px"><small>min</small><input type="text" id="tml" placeholder="Label (e.g. Service starts in)"></div>
-<div class="row"><button id="tms">Start countdown</button><button id="tmx">Stop</button><span id="tmst"></span></div>
-<h2>Audio</h2>
+<div class="row"><button id="tms">Start countdown</button><button id="tmx">Stop</button><span id="tmst"></span></div></div>
+<div class="card"><h2>Audio</h2>
 <div class="row"><small>Input (mic / mixer)</small><select id="mic"></select></div>
 <div class="row"><small>Output (speakers)</small><select id="spk"></select></div>
-<div class="row"><button id="mf">Load audio…</button><button id="pl">Play/Pause</button><input type="file" id="mff" accept="audio/*,video/*" hidden></div>
-<h2>Facebook Live</h2>
-<div class="row"><input type="password" id="key" placeholder="Stream key"></div>
-<div class="row"><button id="go">Go live</button><span id="st">Idle</span></div>
+<div class="row"><button id="mf">Load audio…</button><button id="pl">Play/Pause</button><input type="file" id="mff" accept="audio/*,video/*" hidden></div></div>
+<div class="card"><h2>Stream settings (Facebook Live)</h2>
+
+
 <details id="slog" style="font-size:12px;margin:2px 8px"><summary>Stream log (drops &amp; reconnects)</summary><div id="slogl" style="max-height:110px;overflow:auto;white-space:pre-wrap;opacity:.85;margin:4px 0"></div><button id="slogo" title="Show the saved log file (kept between sessions)">Show log file</button></details>
-<div id="meter" title="Stream audio level"><i></i></div>
+
 <label class="chk" title="See exactly what the stream will show, even before you go live"><input type="checkbox" id="pvc"> Show stream preview</label><canvas id="pvw" width="320" height="180" style="display:none;width:100%;border-radius:6px;margin-top:4px;background:#000"></canvas>
-<small id="fbnote">Streams the Output view (1280×720) plus audio straight to Facebook. Reconnects automatically if the stream drops.</small>
-<h2>Phone remote</h2>
+<small id="fbnote">Streams the Output view (1280×720) plus audio straight to Facebook. Reconnects automatically if the stream drops.</small></div>
+<div class="card"><h2>Phone remote</h2>
 <div class="row"><button id="rm">Start phone remote</button></div>
 <small id="rm_url" style="white-space:pre-wrap;word-break:break-all">Control slides from a phone or tablet on the same Wi-Fi.</small>
-<div id="rm_qr" style="margin-top:6px"></div>
-<h2>About</h2>
-<div class="row" id="aboutrow"><button id="chk">Check for updates</button></div>
-</aside></div>
+<div id="rm_qr" style="margin-top:6px"></div></div>
+<div class="card"><h2>About</h2>
+<div class="row" id="aboutrow"><button id="chk">Check for updates</button></div></div>
+</section></main></div>
 <div id="out"><div class="slide"><div class="tx"></div></div><div id="lto"><b></b><span></span></div><div id="tmo"><div></div><span></span></div></div>
 <div id="stg"><div><div class="slide" id="sc"><div class="tx"></div></div><h3>Now</h3><div id="clk"></div><div id="tmr"></div></div>
 <div><h3>Next</h3><div class="slide" id="sn"><div class="tx"></div></div></div></div>
@@ -394,6 +408,9 @@ else{
      miss=miss.filter(p=>!map[p]);note='Relinked '+n+' moved video'+(n>1?'s':'')+'. '}}catch(e){}}
   w.textContent=note+(miss.length?'⚠ '+miss.length+' video file'+(miss.length>1?'s':'')+' missing: '+miss.slice(0,3).map(p=>p.split(/[\\/]/).pop()).join(', ')+(miss.length>3?'…':'')+' — pick them again with Video…':'')}
  w_=$('#vwarn');if(w_)w_.onclick=()=>chkVids(true);addEventListener('focus',()=>chkVids());setInterval(()=>chkVids(),20000);setTimeout(()=>chkVids(),1500);
+ // tabs: Edit / Library / Live
+ {const tb=[...document.querySelectorAll('#tabs button')],show=n=>{tb.forEach(b=>b.classList.toggle('on',b.dataset.tab==n));document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!='tab-'+n)};
+  tb.forEach(b=>b.onclick=()=>show(b.dataset.tab));show('edit')}
  // find a slide by its text
  {const fd=$('#find'),fn=$('#findn');
   const hits=()=>{const q=fd.value.trim().toLowerCase();return q?S.slides.map((s,i)=>(s.t||'').toLowerCase().includes(q)||(s.sec||'').toLowerCase().includes(q)?i:-1).filter(i=>i>=0):[]};
@@ -584,7 +601,7 @@ else{
    else if(m.state=='error'){u.textContent='Update failed'+(m.message?': '+m.message:'');u.title=m.message||''}});
   b.onclick=async()=>{if(!await native.installUpdate())u.textContent='Can’t restart while streaming'};
   $('#chk').onclick=()=>{manual=true;u.textContent='Checking…';native.checkUpdate()};
- }else $('#aboutrow').style.display='none';
+ }else $('#aboutrow').closest('.card').style.display='none';
  fill();show();
 }
 </script></html>
