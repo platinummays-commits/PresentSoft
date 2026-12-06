@@ -14,10 +14,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - windows-latest
-          # - macos-latest    # Mac: re-enable later
+        include:
+          - { name: windows,   os: windows-latest, args: '',              arch: x64 }
+          - { name: mac-arm64, os: macos-latest,   args: '--mac --arm64', arch: arm64 }
+          - { name: mac-x64,   os: macos-latest,   args: '--mac --x64',   arch: x64 }   # Intel Mac, built on the Apple Silicon runner
     runs-on: ${{ matrix.os }}
+    env:
+      # makes npm fetch the matching-architecture ffmpeg and Electron (empty = this machine's own)
+      npm_config_arch: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,17 +36,25 @@ jobs:
             sleep 20
           done
           exit 1
-      - run: npx electron-builder --publish never
+      - run: npx electron-builder ${{ matrix.args }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # unsigned build
+          # Windows code signing: add these two repository secrets (Settings > Secrets and variables > Actions)
+          # and the installer is signed automatically. Leave them out and the build stays unsigned.
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}                 # the .pfx certificate, base64-encoded
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}  # the certificate password
+      - name: Keep one latest-mac.yml (the arm64 one; the two Mac builds would otherwise overwrite each other)
+        if: matrix.name == 'mac-x64'
+        run: rm -f dist/latest-mac.yml
       - name: List build output
         run: ls dist
       - uses: actions/upload-artifact@v4
         with:
-          name: presenter-${{ matrix.os }}
+          name: presenter-${{ matrix.name }}
           path: |
             dist/*.exe
             dist/*.dmg
+            dist/*.zip
             dist/*.blockmap
             dist/latest*.yml
       - name: Attach to release (tags only)
@@ -52,5 +64,6 @@ jobs:
           files: |
             dist/*.exe
             dist/*.dmg
+            dist/*.zip
             dist/*.blockmap
             dist/latest*.yml
