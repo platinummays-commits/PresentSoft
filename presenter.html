@@ -10,7 +10,7 @@ header h1{font-size:15px;margin:0 8px 0 0}header h1+span{margin-right:auto}
 .grp{display:flex;gap:6px;align-items:center;padding-left:12px;border-left:1px solid var(--l)}
 #livebar{grid-column:1/3;display:flex;gap:10px;align-items:center;padding:6px 12px;background:#181b21;border-bottom:1px solid var(--l)}
 #livebar .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m)}
-#livebar #key{width:230px}#livebar #go{padding:7px 20px;font-weight:700;background:#1f6f4a;border-color:#2a8f61}#livebar #go:hover{border-color:#5fd39b}
+#livebar #key{width:190px}#livebar #plat{max-width:130px}#livebar #src{max-width:190px}#livebar #go{padding:7px 20px;font-weight:700;background:#1f6f4a;border-color:#2a8f61}#livebar #go:hover{border-color:#5fd39b}
 #livebar #go.on{background:#c0392b;border-color:#c0392b}#livebar #st{font-weight:600}
 #livebar #meter{width:160px;margin:0;flex:none}
 #tabs{display:flex;gap:2px;margin-bottom:14px;border-bottom:1px solid var(--l)}
@@ -30,6 +30,7 @@ aside{overflow:auto;padding:10px;background:var(--p)}main{overflow:auto;padding:
 h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);margin:14px 0 6px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.row>select,.row>input[type=text],.row>input[type=password]{flex:1;min-width:0}
 .slide{container-type:inline-size;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;position:relative;white-space:pre-wrap;background-size:cover}
+.slide[data-ft]::after{content:attr(data-ft);position:absolute;left:4cqw;right:4cqw;bottom:1.4cqw;text-align:center;font-size:1.9cqw;font-weight:400;line-height:1.25;opacity:.85;z-index:1;text-shadow:0 .2cqw .6cqw #000;white-space:normal;pointer-events:none}
 .bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.tx{position:relative;z-index:1;width:100%;font-size:calc(var(--fs,8)*1cqw);font-weight:700;line-height:1.2;padding:4cqw 7cqw;text-shadow:0 .2cqw .6cqw #0008}
 .tx[data-sh=outline],.rb[data-sh=outline]{text-shadow:none;-webkit-text-stroke:.35cqw #000;paint-order:stroke fill}
 .tx[data-sh=none],.rb[data-sh=none]{text-shadow:none}
@@ -51,17 +52,19 @@ body.output,body.stage{background:#000;overflow:hidden}
 #lto b{display:block;font-size:3.4vw;line-height:1.2}#lto span{display:block;font-size:2.4vw;line-height:1.2;color:#ddd}
 #tmo{position:absolute;inset:0;background:#000d;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center}#tmo.on{display:flex}
 #tmo div{font-size:22vw;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}#tmo span{font-size:4vw;color:#bbb}
+#smsg{display:none;position:fixed;left:0;right:0;top:0;z-index:5;padding:1.4vw 2vw;background:#ffc14d;color:#000;font-size:4.6vw;font-weight:800;text-align:center;line-height:1.15}#smsg.on{display:block}
 #stg{display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:16px;height:100vh;color:#fff}
 #stg .slide{border:1px solid #333;border-radius:8px}#clk{font-size:6vw;font-weight:700}#tmr{font-size:5vw;font-weight:700;color:#ffc14d}#stg h3{margin:12px 0 6px;color:#999;font-weight:400}
 </style>
 <div id="app">
 <header><h1>Presenter <small id="ver"></small></h1><span id="upd"></span><button id="updb" hidden></button><span id="warn"></span><span id="vwarn" style="color:#ffc14d;font-size:12px;cursor:pointer" title="Click to re-check"></span>
 <div class="grp"><select id="secsel" title="Jump to section" style="display:none"></select><input id="find" type="search" placeholder="Find slide… (Ctrl+F)" title="Type to jump to a slide by its text. Enter = next match, Shift+Enter = previous, Esc = clear" style="width:200px"><small id="findn" style="opacity:.7"></small></div><div class="grp"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button></div><div class="grp"><button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button></div><div class="grp"><label class="chk" title="Fade between slides"><input type="checkbox" id="fadec"> Fade</label><label class="chk" title="Show the next lyrics underneath, and slide them up when you advance"><input type="checkbox" id="rollc"> Lyric roll</label></div><div class="grp"><button id="addb">+ Slide</button><button id="dup">Duplicate</button><button id="del">Delete</button><button id="mup" title="Move slide up">▲</button><button id="mdn" title="Move slide down">▼</button></div></header>
-<div id="livebar"><span class="lbl">Facebook Live</span><input type="password" id="key" placeholder="Stream key" title="Paste the Facebook stream key here"><button id="go">Go live</button><span id="st">Idle</span><div id="meter" title="Stream audio level"><i></i></div></div>
+<div id="livebar"><select id="plat" title="Where to stream"><option value="fb">Facebook</option><option value="yt">YouTube</option><option value="custom">Custom address</option></select><input type="password" id="key" placeholder="Stream key" title="Paste the stream key from Facebook / YouTube here (it is never saved)"><select id="src" title="What the Facebook stream shows. The projector Output view always shows the slides."><option value="slides">Stream: Slides</option><option value="cam">Stream: Camera</option><option value="camslide">Camera + small slides</option><option value="slidecam">Slides + small camera</option></select><button id="go">Go live</button><span id="st">Idle</span><div id="meter" title="Stream audio level"><i></i></div></div>
 <aside id="list"></aside>
 <main><nav id="tabs"><button data-tab="edit" class="on">Edit</button><button data-tab="lib">Library</button><button data-tab="live">Live</button></nav><section id="tab-edit" class="tab"><div class="slide" id="prev"><div class="tx"></div></div>
 <div class="card"><textarea id="t" placeholder="Slide text"></textarea>
 <div class="row"><input type="text" id="sec" placeholder="Section label for this slide (e.g. Song 1, Sermon) — shows in the list" style="flex:1"></div>
+<div class="row"><input type="text" id="ft" placeholder="Credits / footer for this slide (small text at the bottom, e.g. Words: John Newton · CCLI #22025)" style="flex:1" maxlength="200"></div>
 <div class="row"><label>Background <input type="color" id="bg"></label><label>Text <input type="color" id="c"></label>
 <label>Size <input type="range" id="fs" min="3" max="16" step=".5"> <input type="number" id="fsn" min="1" max="40" step=".5"></label>
 <button id="imb">Image…</button><button id="vdb" title="Looping video background (desktop app)">Video…</button><label class="chk" title="Copy the video into Presenter's own folder so it never goes missing if you move or delete the original (uses disk space)"><input type="checkbox" id="vcopy"> Copy</label><button id="imc">Clear image/video</button><input type="file" id="vdf" accept="video/*" hidden><input type="file" id="imf" accept="image/*" hidden></div>
@@ -82,13 +85,19 @@ body.output,body.stage{background:#000;overflow:hidden}
 <div class="row"><select id="lib_sel" style="flex:1"></select><button id="lib_ins">Insert after this slide</button><button id="lib_edit">Edit</button><button id="lib_del">Delete</button></div>
 <div class="row"><input type="text" id="lib_name" placeholder="Name" style="flex:1"><select id="lib_kind"><option value="song">Song (lyrics below)</option><option value="deck">Whole current deck</option></select><label>Lines/slide <select id="lib_lpp"><option value="0">Blank-line split</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label></div>
 <textarea id="lib_text" placeholder="Lyrics. Mark sections like [Verse 1] and [Chorus], then list the order below to repeat the chorus automatically." style="width:100%;height:120px"></textarea>
-<div class="row"><input type="text" id="lib_order" placeholder="Order (optional): Verse 1, Chorus, Verse 2, Chorus" style="flex:1"><button id="lib_save">Save</button></div><small id="lib_msg">Saved decks keep text, styles and images.</small></div>
+<div class="row"><input type="text" id="lib_order" placeholder="Order (optional): Verse 1, Chorus, Verse 2, Chorus" style="flex:1"><button id="lib_save">Save</button></div>
+<div class="row"><input type="text" id="lib_ft" placeholder="Credits for this song (author, CCLI song number…) — shown small on the slides" style="flex:1" maxlength="200"><select id="lib_ftm"><option value="first">on the first slide</option><option value="all">on every slide</option><option value="last">on the last slide</option></select></div>
+<div class="row"><small>Church CCLI licence number</small><input type="text" id="ccli" placeholder="added to the credits of songs that have them" style="flex:1" maxlength="30"></div><small id="lib_msg">Saved decks keep text, styles and images.</small></div>
 <div class="card"><h2>Services (a saved running order of songs and decks)</h2>
 <div class="row"><select id="sv_sel" style="flex:1"></select><button id="sv_ins" title="Insert every item, in order, after this slide">Insert whole service</button><button id="sv_edit">Edit</button><button id="sv_del">Delete</button></div>
 <div class="row"><input type="text" id="sv_name" placeholder="Service name (e.g. Sunday 10am)" style="flex:1"><button id="sv_add" title="Add the item chosen in the library list above">Add chosen item</button><button id="sv_save">Save service</button></div>
 <div id="sv_list" style="font-size:13px"></div><small id="sv_msg"></small></div>
+<div class="card" id="bgcard"><h2>Backgrounds (pictures &amp; videos to reuse)</h2>
+<div class="row"><button id="bga">Add pictures…</button><button id="bgv">Add video…</button><input type="file" id="bgaf" accept="image/*" multiple hidden><input type="file" id="bgvf" accept="video/*" hidden><small id="bgm" style="opacity:.75"></small></div>
+<div id="bgg" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;max-height:210px;overflow:auto"></div>
+<div class="row"><button id="bgs">Use on this slide</button><button id="bgall">Use on all slides</button><button id="bgd">Delete</button></div></div>
 <div class="card"><h2>Bulk add (blank line = new slide)</h2><textarea id="bulk" style="width:100%;height:90px" placeholder="Paste lyrics or notes…"></textarea>
-<div class="row"><button id="bulkb">Add as slides</button><button id="exp">Export JSON</button><button id="imp">Import JSON</button><input type="file" id="impf" hidden></div>
+<div class="row"><button id="bulkb">Add as slides</button><button id="impx" title="Bring in the words from a PowerPoint (.pptx) or ProPresenter (.pro6 / .pro) file">Import PowerPoint / ProPresenter…</button><button id="exp">Export JSON</button><button id="imp">Import JSON</button><input type="file" id="impf" hidden></div>
 <div class="row" id="bkrow" hidden><button id="bko" title="Slides, library and templates are saved here automatically every few minutes">Open backups folder</button><button id="bkl" title="Pick one of the automatic backups from a list (newest first)">Recover older version…</button><button id="bkr" title="Put slides, library and templates back from a backup file">Restore backup…</button><input type="file" id="bkf" accept=".json" hidden><small id="bkm" style="opacity:.7"></small></div>
 <div class="row" id="bklrow" hidden><select id="bks" style="flex:1"></select><button id="bkgo">Restore this one</button><button id="bkcx">Cancel</button></div>
 <small>Keys: ← → Space to advance, B for black, Ctrl+Z / Ctrl+Y undo / redo. Drag slides in the left list to reorder. Output window: F or double-click for fullscreen, Esc to exit fullscreen / close it.</small></div>
@@ -99,19 +108,34 @@ body.output,body.stage{background:#000;overflow:hidden}
 <div class="card"><h2>Overlays</h2>
 <div class="row"><input type="text" id="lt1" placeholder="Lower third: name / verse"><input type="text" id="lt2" placeholder="Second line (optional)"></div>
 <div class="row"><button id="ltb">Show lower third</button></div>
+<div class="row"><input type="text" id="sm1" placeholder="Message to the speaker (shows on the Stage view only)" style="flex:1" maxlength="140"><button id="smb" title="Show this message on the Stage view">Show on Stage</button><button id="smx">Clear</button></div>
+<div class="row" id="smq"></div>
 <div class="row"><input type="number" id="tmin" value="5" min="0.1" step="0.5" style="width:70px"><small>min</small><input type="text" id="tml" placeholder="Label (e.g. Service starts in)"></div>
 <div class="row"><button id="tms">Start countdown</button><button id="tmx">Stop</button><span id="tmst"></span></div></div>
 <div class="card"><h2>Audio</h2>
 <div class="row"><small>Input (mic / mixer)</small><select id="mic"></select></div>
+<div class="row"><small>Level</small><input type="range" id="g1" min="0" max="150" value="100" style="flex:1" title="Volume of this input in the stream (changes live)"></div>
+<div class="row"><small>Second input (camera / capture card)</small><select id="mic2"><option value="">None</option></select></div>
+<div class="row"><small>Level</small><input type="range" id="g2" min="0" max="150" value="100" style="flex:1" title="Volume of the second input in the stream (changes live)"></div>
+<small id="mic2h" style="display:block;opacity:.8"></small>
 <div class="row"><small>Output (speakers)</small><select id="spk"></select></div>
 <div class="row"><button id="mf">Load audio…</button><button id="pl">Play/Pause</button><input type="file" id="mff" accept="audio/*,video/*" hidden></div></div>
-<div class="card"><h2>Stream settings (Facebook Live)</h2>
+<div class="card"><h2>Stream settings</h2>
 
 
+<div class="row" id="curlrow" hidden><input type="text" id="curl" placeholder="Custom address, e.g. rtmp://server/live (the key is added at the end)" style="flex:1"></div>
+<label class="chk" style="margin:4px 0"><input type="checkbox" id="d2on"> Also stream to a second place at the same time</label>
+<div id="d2box" hidden><div class="row"><select id="plat2"><option value="yt">YouTube</option><option value="fb">Facebook</option><option value="custom">Custom address</option></select><input type="password" id="key2" placeholder="Second stream key" style="flex:1"></div><div class="row" id="curl2row" hidden><input type="text" id="curl2" placeholder="Custom address for the second place" style="flex:1"></div></div>
+<div class="row"><small>Camera</small><select id="cam"><option value="">Default camera</option></select></div>
+<div class="row"><small>Small picture</small><select id="pipc"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select><select id="pips"><option value="S">Small</option><option value="M" selected>Medium</option><option value="L">Large</option></select></div>
+<small style="opacity:.75;display:block;margin:0 0 6px">Choose what the stream shows with the box beside Go live. Lower thirds and the countdown show over the camera too. “Black” blanks the slides only, not the camera. The projector Output view always shows the slides.</small>
 <details id="slog" style="font-size:12px;margin:2px 8px"><summary>Stream log (drops &amp; reconnects)</summary><div id="slogl" style="max-height:110px;overflow:auto;white-space:pre-wrap;opacity:.85;margin:4px 0"></div><button id="slogo" title="Show the saved log file (kept between sessions)">Show log file</button></details>
 
 <label class="chk" title="See exactly what the stream will show, even before you go live"><input type="checkbox" id="pvc"> Show stream preview</label><canvas id="pvw" width="320" height="180" style="display:none;width:100%;border-radius:6px;margin-top:4px;background:#000"></canvas>
-<small id="fbnote">Streams the Output view (1280×720) plus audio straight to Facebook. Reconnects automatically if the stream drops.</small></div>
+<small id="fbnote">Streams the slides (or the camera, see the box beside Go live) at 1280×720 plus audio straight to Facebook. Reconnects automatically if the stream drops.</small></div>
+<div class="card"><h2>Recording</h2><label class="chk"><input type="checkbox" id="recon"> Also save a video file on this computer while live</label>
+<div class="row"><button id="recdir">Choose folder…</button><button id="recopen">Open folder</button></div><small id="recpath" style="display:block;opacity:.75;word-break:break-all"></small>
+<small style="display:block;opacity:.75;margin-top:4px">Saved as an .mp4 when you stop. It keeps recording through any stream drops, so a bad connection does not lose the service.</small></div>
 <div class="card"><h2>Phone remote</h2>
 <div class="row"><button id="rm">Start phone remote</button></div>
 <small id="rm_url" style="white-space:pre-wrap;word-break:break-all">Control slides from a phone or tablet on the same Wi-Fi.</small>
@@ -120,7 +144,7 @@ body.output,body.stage{background:#000;overflow:hidden}
 <div class="row" id="aboutrow"><button id="chk">Check for updates</button></div></div>
 </section></main></div>
 <div id="out"><div class="slide"><div class="tx"></div></div><div id="lto"><b></b><span></span></div><div id="tmo"><div></div><span></span></div></div>
-<div id="stg"><div><div class="slide" id="sc"><div class="tx"></div></div><h3>Now</h3><div id="clk"></div><div id="tmr"></div></div>
+<div id="stg"><div id="smsg"></div><div><div class="slide" id="sc"><div class="tx"></div></div><h3>Now</h3><div id="clk"></div><div id="tmr"></div></div>
 <div><h3>Next</h3><div class="slide" id="sn"><div class="tx"></div></div></div></div>
 <script>
 const $=q=>document.querySelector(q),mode=location.hash.slice(1),wins=[],imgs={};
@@ -131,6 +155,9 @@ const ST=(()=>{const nat=()=>window.native&&native.storeGet;
    if(v===undefined){try{const o=localStorage[k];if(o!==undefined){native.storeSet(k,o);v=o}}catch(e){}}return v},
   set(k,v){if(!nat()){localStorage[k]=v;return}native.storeSet(k,v).then(r=>{if(r&&!r.ok)try{warn('⚠ Not saved to disk: '+(r.error||'unknown error'))}catch(e){}},()=>{})},
   flush(){if(nat())try{native.storeFlush()}catch(e){}}}})();
+// small settings kept between launches (stream destination, recording folder, ...). Stream keys are never saved.
+let PF={};try{PF=JSON.parse(ST.get('prefs')||'{}')||{}}catch(e){PF={}}
+const pfSet=(k,v)=>{PF[k]=v;try{ST.set('prefs',JSON.stringify(PF))}catch(e){}};
 document.body.className=mode;
 const FF={sans:'system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',impact:'Impact,"Arial Black",sans-serif',mono:'Consolas,"Courier New",monospace',script:'"Segoe Script","Brush Script MT",cursive'};
 const def=()=>({t:'',bg:'#0b1d3a',c:'#ffffff',fs:8,img:'',vid:'',sec:'',al:'center',va:'middle',ff:'sans',sh:'soft'});
@@ -138,13 +165,14 @@ const def=()=>({t:'',bg:'#0b1d3a',c:'#ffffff',fs:8,img:'',vid:'',sec:'',al:'cent
 const HEX=/^#[0-9a-f]{6}$/i,AL=['left','center','right'],VA=['top','middle','bottom'],SH=['soft','outline','none'];
 function sane(x,fresh){try{if(!x||typeof x!='object'||!Array.isArray(x.slides))return null;
  const sl=x.slides.filter(s=>s&&typeof s=='object').map(s=>{const o=def();
-  if(typeof s.t=='string')o.t=s.t;if(typeof s.sec=='string')o.sec=s.sec.slice(0,60);if(typeof s.vid=='string'&&/^pmedia:\/\/v\//.test(s.vid)&&s.vid.length<1000)o.vid=s.vid;if(HEX.test(s.bg))o.bg=s.bg;if(HEX.test(s.c))o.c=s.c;const f=+s.fs;if(f>=1&&f<=40)o.fs=f;
+  if(typeof s.t=='string')o.t=s.t;if(typeof s.sec=='string')o.sec=s.sec.slice(0,60);if(typeof s.ft=='string'&&s.ft.trim())o.ft=s.ft.slice(0,200);if(typeof s.vid=='string'&&/^pmedia:\/\/v\//.test(s.vid)&&s.vid.length<1000)o.vid=s.vid;if(HEX.test(s.bg))o.bg=s.bg;if(HEX.test(s.c))o.c=s.c;const f=+s.fs;if(f>=1&&f<=40)o.fs=f;
   if(typeof s.img=='string'&&/^data:image\//.test(s.img))o.img=s.img;
   if(AL.includes(s.al))o.al=s.al;if(VA.includes(s.va))o.va=s.va;if(SH.includes(s.sh))o.sh=s.sh;if(FF[s.ff])o.ff=s.ff;return o});
  if(!sl.length)return null;
  const n={slides:sl,i:Math.max(0,Math.min(sl.length-1,Number.isInteger(x.i)?x.i:0)),black:!!x.black,roll:!!x.roll,fade:!!x.fade,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''}};
  if(!fresh){if(x.lt&&typeof x.lt=='object')n.lt={on:!!x.lt.on,l1:String(x.lt.l1||'').slice(0,200),l2:String(x.lt.l2||'').slice(0,200)};
-  if(x.tm&&typeof x.tm=='object')n.tm={on:!!x.tm.on,end:+x.tm.end||0,label:String(x.tm.label||'').slice(0,100)}}
+  if(x.tm&&typeof x.tm=='object')n.tm={on:!!x.tm.on,end:+x.tm.end||0,label:String(x.tm.label||'').slice(0,100)};
+  if(x.sm&&typeof x.sm=='object')n.sm={on:!!x.sm.on,t:String(x.sm.t||'').slice(0,140)}}
  return n}catch(e){return null}}
 const START=()=>({i:0,black:false,roll:false,fade:false,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''},slides:[{...def(),t:'Welcome'},{...def(),t:'Amazing grace,\nhow sweet the sound',bg:'#1b3a2b'}]});
 let S;try{S=sane(JSON.parse(ST.get('pres')),true)}catch(e){}
@@ -187,10 +215,10 @@ function setVid(el,src){let v=el.querySelector(':scope>video.bgv');if(!src){if(v
  if(!v){v=document.createElement('video');v.className='bgv';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;el.insertBefore(v,el.firstChild)}
  if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.play().catch(()=>{})}}
 function paint(el,s,blk,noVid){setVid(el,noVid?'':(s&&s.vid));el.style.background=s?(s.img?`center/cover url("${s.img}")`:s.bg):'#000';el.style.color=s?s.c:'#fff';const x=el.querySelector(':scope>.tx');
- x.style.setProperty('--fs',s?s.fs:8);x.textContent=s?s.t:'';el.classList.toggle('blk',!!blk);
+ x.style.setProperty('--fs',s?s.fs:8);x.textContent=s?s.t:'';el.classList.toggle('blk',!!blk);if(s&&s.ft&&!blk)el.dataset.ft=s.ft;else delete el.dataset.ft;
  if(s){x.style.textAlign=s.al;x.style.fontFamily=FF[s.ff];x.dataset.sh=s.sh;el.style.alignItems={top:'flex-start',bottom:'flex-end'}[s.va]||'center'}}
 // overlays (Output + Stage)
-function tickOv(){const tm=S.tm||{},t=tm.on?fmtT(tm.end-Date.now()):'',a=$('#tmo div'),c=$('#tmr');if(a&&tm.on)a.textContent=t;if(c){const r=tm.on?tm.end-Date.now():0;c.textContent=tm.on&&r<=0?'+'+fmtT(-r)+' over':t;c.style.color=tm.on&&r<=60000?'#ff6b6b':'';c.style.opacity=tm.on&&r<=0&&(Date.now()/500|0)%2?.35:1}const p=$('#tmst');if(p)p.textContent=t}
+function tickOv(){const sm=$('#smsg');if(sm){const m=S.sm||{},t=m.on&&m.t?String(m.t):'';if(sm.textContent!==t)sm.textContent=t;sm.classList.toggle('on',!!t)}const tm=S.tm||{},t=tm.on?fmtT(tm.end-Date.now()):'',a=$('#tmo div'),c=$('#tmr');if(a&&tm.on)a.textContent=t;if(c){const r=tm.on?tm.end-Date.now():0;c.textContent=tm.on&&r<=0?'+'+fmtT(-r)+' over':t;c.style.color=tm.on&&r<=60000?'#ff6b6b':'';c.style.opacity=tm.on&&r<=0&&(Date.now()/500|0)%2?.35:1}const p=$('#tmst');if(p)p.textContent=t}
 function ovShow(){const b=!!S.black,lt=S.lt||{},tm=S.tm||{},L=$('#lto');
  L.classList.toggle('on',!b&&!!lt.on&&!!(lt.l1||lt.l2));L.firstChild.textContent=lt.l1||'';L.lastChild.textContent=lt.l2||'';
  $('#tmo').classList.toggle('on',!b&&!!tm.on);$('#tmo span').textContent=tm.label||'';tickOv()}
@@ -207,7 +235,7 @@ function show(){
  const ss=$('#secsel'),secs=S.slides.map((s,i)=>s.sec?[i,s.sec]:null).filter(Boolean);ss.style.display=secs.length?'':'none';
  ss.innerHTML=secs.map(([i,n])=>`<option value="${i}">▸ ${n.replace(/[<&]/g,'')}</option>`).join('');
  let at=0;secs.forEach(([i],k)=>{if(i<=S.i)at=k});if(secs.length)ss.selectedIndex=at;
- paint($('#prev'),cur(),S.black);$('#bk').classList.toggle('on',S.black);$('#ltb').classList.toggle('on',!!(S.lt&&S.lt.on));
+ paint($('#prev'),cur(),S.black);$('#bk').classList.toggle('on',S.black);$('#ltb').classList.toggle('on',!!(S.lt&&S.lt.on));$('#smb').classList.toggle('on',!!(S.sm&&S.sm.on));
 }
 // ---- undo / redo (images are stored by reference so history stays small)
 const imgIds=new Map(),imgArr=[],ref=v=>{if(!imgIds.has(v)){imgIds.set(v,imgArr.length);imgArr.push(v)}return'@@'+imgIds.get(v)};
@@ -215,11 +243,11 @@ const SNAP=()=>JSON.stringify(S,(k,v)=>k=='img'&&v?ref(v):v);
 const UNSNAP=j=>JSON.parse(j,(k,v)=>k=='img'&&typeof v=='string'&&v.startsWith('@@')?imgArr[+v.slice(2)]:v);
 const HST={u:[],r:[],k:'',t:0};
 function snap(key){const n=Date.now();if(key&&key===HST.k&&n-HST.t<1500){HST.t=n;return}HST.k=key||'';HST.t=n;HST.u.push(SNAP());if(HST.u.length>60)HST.u.shift();HST.r=[]}
-function restore(j){const n=sane(UNSNAP(j));if(!n)return;n.roll=S.roll;n.fade=S.fade;n.lt=S.lt;n.tm=S.tm;S=n;HST.k='';fill();upd()}
+function restore(j){const n=sane(UNSNAP(j));if(!n)return;n.roll=S.roll;n.fade=S.fade;n.lt=S.lt;n.tm=S.tm;n.sm=S.sm;S=n;HST.k='';fill();upd()}
 function undo(){if(!HST.u.length)return;HST.r.push(SNAP());restore(HST.u.pop())}
 function redo(){if(!HST.r.length)return;HST.u.push(SNAP());restore(HST.r.pop())}
 function move(from,to){if(from===to||to<0||to>=S.slides.length||from<0||from>=S.slides.length)return;snap();const[x]=S.slides.splice(from,1);S.slides.splice(to,0,x);S.i=to;fill();upd()}
-function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;$('#fadec').checked=!!S.fade;$('#sec').value=s.sec||'';
+function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;$('#fadec').checked=!!S.fade;$('#sec').value=s.sec||'';$('#ft').value=s.ft||'';
  $('#al').value=s.al;$('#va').value=s.va;$('#ff').value=s.ff;$('#sh').value=s.sh}
 const warn=m=>{const e=$('#warn');if(e)e.textContent=m};
 let svT=0;function save(){if(window.__noSave)return;try{ST.set('pres',JSON.stringify(S));warn('')}catch(e){warn('⚠ Not saved (storage full). Export JSON now.')}}
@@ -264,6 +292,7 @@ else{
   if(!confirm('Delete slide '+(S.i+1)+'? (You can undo with Ctrl+Z.)'))return;snap();S.slides.splice(S.i,1);go(Math.min(S.i,S.slides.length-1))};
  $('#rollc').onchange=e=>{S.roll=e.target.checked;upd()};$('#fadec').onchange=e=>{S.fade=e.target.checked;upd()};
  $('#secsel').onchange=e=>go(+e.target.value);$('#sec').oninput=e=>{snap('sec'+S.i);cur().sec=e.target.value.slice(0,60);upd()};
+ $('#ft').oninput=e=>{snap('ft'+S.i);const v=e.target.value.slice(0,200);if(v.trim())cur().ft=v;else delete cur().ft;upd()};
  $('#t').oninput=e=>{snap('t'+S.i);cur().t=e.target.value;upd()};
  $('#bg').oninput=e=>{snap('bg'+S.i);cur().bg=e.target.value;cur().img='';cur().vid='';upd()};
  $('#c').oninput=e=>{snap('c'+S.i);cur().c=e.target.value;upd()};
@@ -311,20 +340,65 @@ else{
   const lpp=+sg.lpp||0,out=[];
   seq.forEach(sec=>{sec.l.join('\n').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).forEach(b=>{const ls=b.split('\n');
    if(!lpp)out.push({t:b});else for(let i=0;i<ls.length;i+=lpp)out.push({t:ls.slice(i,i+lpp).join('\n')})})});
+  const cr=(sg.ft||'').trim();if(cr&&out.length){const full=(cr+(PF.ccli?' · CCLI Licence #'+PF.ccli:'')).slice(0,200),m=sg.ftm||'first';out.forEach((o,i)=>{if(m=='all'||(m=='first'&&i==0)||(m=='last'&&i==out.length-1))o.ft=full})}
   return out}
  $('#lib_save').onclick=()=>{let noImg=false;const n=$('#lib_name').value.trim().slice(0,60);if(!n)return libMsg('Give it a name first.');
   if($('#lib_kind').value=='deck'){
    // keep image backgrounds if they fit in storage; otherwise save the deck without them
    const prev=LIB.decks[n];LIB.decks[n]=S.slides.map(s=>({...s}));
    try{ST.set('lib',JSON.stringify(LIB))}catch(e){LIB.decks[n]=S.slides.map(s=>({...s,img:''}));if(S.slides.some(s=>s.img))noImg=true}}
-  else{if(!$('#lib_text').value.trim())return libMsg('Paste the lyrics first.');LIB.songs[n]={text:$('#lib_text').value,order:$('#lib_order').value,lpp:+$('#lib_lpp').value}}
+  else{if(!$('#lib_text').value.trim())return libMsg('Paste the lyrics first.');LIB.songs[n]={text:$('#lib_text').value,order:$('#lib_order').value,lpp:+$('#lib_lpp').value,ft:$('#lib_ft').value.trim().slice(0,200),ftm:$('#lib_ftm').value}}
   if(saveLib()){fillLib(($('#lib_kind').value=='deck'?'deck:':'song:')+n);libMsg('Saved “'+n+'”.'+(noImg?' Storage is nearly full, so image backgrounds were left out of this deck.':''))}};
  $('#lib_ins').onclick=()=>{const v=$('#lib_sel').value;if(!v)return;const[k,...r]=v.split(':'),n=r.join(':');
   if(k=='song'&&LIB.songs[n]){const a=songSlides(LIB.songs[n]);if(!a.length)return libMsg('That song has no lyrics.');insertSlides(a,n);libMsg('Inserted '+a.length+' slides.')}
   else if(k=='deck'&&LIB.decks[n]){const t=sane({slides:LIB.decks[n]},true);if(!t)return libMsg('That saved deck is damaged.');insertSlides(t.slides.map(s=>({...s})),n);libMsg('Inserted '+t.slides.length+' slides.')}};
- $('#lib_edit').onclick=()=>{const v=$('#lib_sel').value,n=v.slice(5);if(v.startsWith('song:')&&LIB.songs[n]){const s=LIB.songs[n];$('#lib_name').value=n;$('#lib_kind').value='song';$('#lib_text').value=s.text;$('#lib_order').value=s.order||'';$('#lib_lpp').value=s.lpp||0}else libMsg('Only songs can be edited here.')};
+ $('#lib_edit').onclick=()=>{const v=$('#lib_sel').value,n=v.slice(5);if(v.startsWith('song:')&&LIB.songs[n]){const s=LIB.songs[n];$('#lib_name').value=n;$('#lib_kind').value='song';$('#lib_text').value=s.text;$('#lib_order').value=s.order||'';$('#lib_lpp').value=s.lpp||0;$('#lib_ft').value=s.ft||'';$('#lib_ftm').value=s.ftm||'first'}else libMsg('Only songs can be edited here.')};
  $('#lib_del').onclick=()=>{const v=$('#lib_sel').value,k=v.split(':')[0],n=v.slice(k.length+1);if(!v||!confirm('Delete “'+n+'” from the library?'))return;delete(k=='song'?LIB.songs:LIB.decks)[n];saveLib();fillLib()};
  fillLib();
+ // background library
+ if($('#bgcard')){if(!(window.native&&native.bgList))$('#bgcard').hidden=true;else{
+  let SEL='',ITEMS=[];const bm=t=>$('#bgm').textContent=t;
+  const draw=()=>{const g=$('#bgg');g.innerHTML='';
+   if(!ITEMS.length){g.textContent='Nothing saved yet. Add pictures or a video, then click one to use it.';return}
+   ITEMS.forEach(it=>{const d=document.createElement('div');d.title=it.name;d.style.cssText='width:112px;cursor:pointer;border:2px solid '+(it.id==SEL?'#4da3ff':'transparent')+';border-radius:6px;overflow:hidden;position:relative;background:#000';
+    const im=document.createElement('img');im.src=it.thumb;im.style.cssText='display:block;width:100%;aspect-ratio:16/9;object-fit:cover';d.appendChild(im);
+    if(it.kind=='vid'){const b=document.createElement('span');b.textContent='🎞';b.style.cssText='position:absolute;right:3px;top:2px;font-size:13px';d.appendChild(b)}
+    d.onclick=()=>{SEL=it.id;draw()};d.ondblclick=()=>use(false);g.appendChild(d)})};
+  const load=async()=>{try{ITEMS=await native.bgList()}catch(e){ITEMS=[]}draw()};
+  const thumbOf=(el,w,h)=>{const c=document.createElement('canvas');c.width=240;c.height=135;const x=c.getContext('2d'),k=Math.max(240/w,135/h);x.drawImage(el,(240-w*k)/2,(135-h*k)/2,w*k,h*k);return c.toDataURL('image/jpeg',.8)};
+  $('#bga').onclick=()=>$('#bgaf').click();$('#bgv').onclick=()=>$('#bgvf').click();
+  $('#bgaf').onchange=async e=>{const fs=[...e.target.files].slice(0,40);e.target.value='';let n=0,bad=0;
+   for(const f of fs){bm('Adding '+(n+bad+1)+' of '+fs.length+'…');
+    try{const bmp=await createImageBitmap(f),k=Math.min(1,1920/bmp.width),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+     const r=await native.bgSave({name:f.name.replace(/\.[^.]+$/,''),kind:'img',data:c.toDataURL('image/jpeg',.88),thumb:thumbOf(bmp,bmp.width,bmp.height)});r&&r.ok?n++:bad++}catch(x){bad++}}
+   bm(n?'Added '+n+' picture'+(n>1?'s':'')+(bad?' ('+bad+' could not be read)':'')+'.':'Could not read those pictures.');load()};
+  $('#bgvf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let p='';try{p=native.pathFor(f)}catch(x){}
+   if(!p)return bm('Could not find that video file on disk.');bm('Copying video…');
+   const r0=await native.importMedia(p);if(r0&&r0.ok)p=r0.path;   // keep a copy inside the app so it cannot go missing
+   const v=document.createElement('video');v.muted=true;v.preload='auto';v.src='pmedia://v/'+encodeURIComponent(p);
+   const th=await new Promise(res=>{const t=setTimeout(()=>res(null),8000);v.onloadeddata=()=>{try{v.currentTime=Math.min(1,(v.duration||2)/2)}catch(x){}};v.onseeked=()=>{clearTimeout(t);try{res(thumbOf(v,v.videoWidth,v.videoHeight))}catch(x){res(null)}};v.onerror=()=>{clearTimeout(t);res(null)}});
+   if(!th)return bm('Could not read that video.');
+   const r=await native.bgSave({name:f.name.replace(/\.[^.]+$/,''),kind:'vid',path:p,thumb:th});bm(r&&r.ok?'Added the video.':'Could not save the video.');load()};
+  const use=async all=>{const it=ITEMS.find(x=>x.id==SEL);if(!it)return bm('Click a picture or video first.');
+   const d=await native.bgGet(SEL);if(!d)return bm('That item could not be loaded.');
+   if(d.kind=='vid'&&!d.exists)return bm('That video file is missing from this computer.');
+   snap();const set=s=>{if(d.kind=='vid'){s.vid='pmedia://v/'+encodeURIComponent(d.path);s.img=''}else{s.img=d.data;s.vid=''}};
+   if(all){if(!confirm('Use this background on all '+S.slides.length+' slides?'))return;S.slides.forEach(set)}else set(cur());upd();bm('Applied.')};
+  $('#bgs').onclick=()=>use(false);$('#bgall').onclick=()=>use(true);
+  $('#bgd').onclick=async()=>{if(!SEL||!confirm('Delete this background from the library? (Slides already using it keep it.)'))return;await native.bgDel(SEL);SEL='';bm('Deleted.');load()};
+  load()}}
+ // message to the speaker (Stage view)
+ {const setMsg=t=>{t=String(t||'').trim().slice(0,140);S.sm=t?{on:true,t}:{on:false,t:''};$('#sm1').value=t;upd()};
+  $('#smb').onclick=()=>{const t=$('#sm1').value.trim();if(!t)return;setMsg(t)};$('#smx').onclick=()=>{$('#sm1').value='';setMsg('')};
+  $('#sm1').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('#smb').click()}};
+  ['Wrap up please','5 minutes left','Slow down','Speak up','Welcome the visitors'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>setMsg(t);$('#smq').appendChild(b)});
+  window.__setMsg=setMsg}
+ // import slide text from PowerPoint / ProPresenter files (desktop app)
+ if($('#impx')){if(!(window.native&&native.importFile))$('#impx').hidden=true;
+  $('#impx').onclick=async()=>{const r=await native.importFile();if(!r||r.canceled)return;
+   if(!r.ok)return alert(r.error||'Could not import that file.');
+   if(!confirm('Insert '+r.slides.length+' slide'+(r.slides.length>1?'s':'')+' from “'+r.name+'” after the current slide?\n\n(Only the words are imported, not pictures or styling. You can restyle them with Apply to all.)'))return;
+   insertSlides(r.slides.map(o=>({t:o.t})),r.name)}}
  // services: an ordered list of library songs/decks saved under one name
  {let W=[];const lab=v=>{const k=v.split(':')[0],n=v.slice(k.length+1),ok=k=='song'?LIB.songs[n]:LIB.decks[n];return(k=='song'?'♪ ':'▤ ')+n+(ok?'':'  (missing from library)')};
   const sm=m=>$('#sv_msg').textContent=m;
@@ -426,7 +500,7 @@ else{
  if(window.native&&native.backupSave){
   $('#bkrow').hidden=false;
   const bk=async()=>{if(mode)return;try{save()}catch(e){}
-   const d={pres:ST.get('pres'),lib:ST.get('lib'),tpls:ST.get('tpls'),pvtr:ST.get('pvtr')};
+   const d={pres:ST.get('pres'),lib:ST.get('lib'),tpls:ST.get('tpls'),pvtr:ST.get('pvtr'),prefs:ST.get('prefs')};
    const r=await native.backupSave(d);$('#bkm').textContent=r&&r.ok?(r.same?'':'Backed up '+new Date().toLocaleTimeString()):'⚠ Backup failed'+(r&&r.error?': '+r.error:'')};
   setTimeout(bk,8000);setInterval(bk,180000);addEventListener('visibilitychange',()=>{if(document.hidden)bk()});
   $('#bko').onclick=()=>native.backupOpen();
@@ -436,7 +510,7 @@ else{
    if(!confirm('Replace your current slides, library and templates with this backup? (Your current ones are backed up first.)'))return;
    await bk();
    window.__noSave=true; // otherwise the page would save its current slides over the restored ones as it reloads
-   for(const k of ['pres','lib','tpls','pvtr']){if(typeof x[k]=='string')ST.set(k,x[k])}
+   for(const k of ['pres','lib','tpls','pvtr','prefs']){if(typeof x[k]=='string')ST.set(k,x[k])}
    ST.flush();location.reload()};
   $('#bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let x=null;try{x=JSON.parse(await f.text())}catch(err){}doRestore(x)};
   $('#bkl').onclick=async()=>{const L=await native.backupList(),s=$('#bks');s.innerHTML='';
@@ -450,7 +524,7 @@ else{
  // phone / tablet remote (desktop app)
  let rmOn=false;
  rmPush=()=>{if(rmOn&&window.native)native.remoteState({i:S.i,total:S.slides.length,black:!!S.black,slides:S.slides.map(s=>({t:s.t,sec:s.sec}))})};
- if(window.native&&native.onRemote)native.onRemote(c=>{if(c.cmd=='next')go(S.i+1);else if(c.cmd=='prev')go(S.i-1);else if(c.cmd=='black')key('b');else if(c.cmd=='go'&&Number.isInteger(c.i))go(c.i)});
+ if(window.native&&native.onRemote)native.onRemote(c=>{if(c.cmd=='next')go(S.i+1);else if(c.cmd=='prev')go(S.i-1);else if(c.cmd=='black')key('b');else if(c.cmd=='go'&&Number.isInteger(c.i))go(c.i);else if(c.cmd=='msg'&&window.__setMsg)window.__setMsg(c.t)});
  const showQr=async urls=>{const q=$('#rm_qr');q.innerHTML='';
   try{if(!window.qrcode)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
    const url=urls.find(x=>/^http:\/\/(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))\./.test(x))||urls[0],c=qrcode(0,'M');c.addData(url);c.make();
@@ -472,7 +546,11 @@ else{
   const dv=await navigator.mediaDevices.enumerateDevices();
   fillSel('#scr',scr.length?scr.map((s,i)=>[i,`${s.label||'Screen '+(i+1)} ${s.width}×${s.height}`]):[['','Default window']]);
   fillSel('#mic',dv.filter(d=>d.kind=='audioinput').map(d=>[d.deviceId,d.label||'Input']));
-  fillSel('#spk',dv.filter(d=>d.kind=='audiooutput').map(d=>[d.deviceId,d.label||'Output']))};
+  {const ai=dv.filter(d=>d.kind=='audioinput'),cur2=$('#mic2').value;fillSel('#mic2',[['','None'],...ai.map(d=>[d.deviceId,d.label||'Input'])]);try{$('#mic2').value=cur2}catch(e){}
+   // a camera or capture card often has its own sound input; point it out
+   const cams=dv.filter(d=>d.kind=='videoinput'),cam=cams.find(d=>d.deviceId==$('#cam').value)||cams[0],pair=cam&&cam.groupId&&ai.find(d=>d.groupId==cam.groupId);
+   $('#mic2h').textContent=pair?'“'+(cam.label||'The camera')+'” seems to have its own sound input: “'+(pair.label||'Input')+'”. Pick it as the second input to put the camera’s sound on the stream.':''}
+  fillSel('#spk',dv.filter(d=>d.kind=='audiooutput').map(d=>[d.deviceId,d.label||'Output']));refreshCams()};
  function openWin(k){let f='popup,width=1280,height=720';const s=scr[$('#scr').value];
   if(s)f=`popup,left=${s.availLeft},top=${s.availTop},width=${s.availWidth},height=${s.availHeight}`;
   const w=open(location.href.split('#')[0]+'#'+k,k,f);if(w)wins.push(w)}
@@ -520,13 +598,46 @@ else{
  // CANVAS-END
  let fdI=null,fdT=0,fdP=null;
  function fadeStep(s,now){if(fdI===null)fdI=S.i;if(S.fade&&S.i!==fdI){fdT=now;fdP=S.slides[fdI]?S.slides[fdI].bg:s.bg}fdI=S.i;return S.fade?Math.min(1,(now-fdT)/350):1}
- function draw(){const s=cur(),now=performance.now(),T=trkC.step(S.i,now),fe=fadeStep(s,now);
-  if(S.roll&&!S.black){drawRoll(s,T);return drawOv()}
+ function drawSlides(noOv){const s=cur(),now=performance.now(),T=trkC.step(S.i,now),fe=fadeStep(s,now);
+  if(S.roll&&!S.black){drawRoll(s,T);return noOv||drawOv()}
   g.fillStyle=S.black?'#000':(fe<1&&fdP?lerpc(fdP,s.bg,fe):s.bg);g.fillRect(0,0,1280,720);if(S.black)return;
   if(s.vid)drawVid(s.vid);else if(s.img)drawImg(s.img);
   const b=binfo(s),h=b.px*1.2,n=b.ls.length;
   const y0=s.va=='top'?51.2+h/2:s.va=='bottom'?720-51.2-n*h+h/2:360-(n-1)/2*h;
-  g.globalAlpha=fe;lines(b,s,640,y0);g.globalAlpha=1;drawOv()}
+  g.globalAlpha=fe;lines(b,s,640,y0);g.globalAlpha=1;ftr(s);if(!noOv)drawOv()}
+ function ftr(s){if(!s.ft||S.black)return;g.save();g.font='400 24px system-ui,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillStyle='rgba(255,255,255,.88)';g.shadowColor='#000c';g.shadowBlur=6;g.shadowOffsetY=2;g.fillText(s.ft,640,710,1170);g.restore()}
+ // ---- stream source: slides, camera, or one inside the other (the projector Output view always shows the slides)
+ let SRC='slides',camS=null;const camEl=document.createElement('video');camEl.muted=true;camEl.playsInline=true;
+ const camReady=()=>camEl.readyState>=2&&camEl.videoWidth>0;
+ function coverIn(el,iw,ih,x,y,w,h){const k=Math.max(w/iw,h/ih),dw=iw*k,dh=ih*k;g.drawImage(el,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
+ function pipBox(){const w={S:320,M:427,L:560}[$('#pips').value]||427,h=w*9/16,m=24,c=$('#pipc').value||'br';
+  return{x:c[1]=='l'?m:1280-m-w,y:c[0]=='t'?m:720-m-h,w,h}}
+ function pipFrame(b){g.save();g.strokeStyle='#fff';g.lineWidth=3;g.shadowColor='#0009';g.shadowBlur=10;g.strokeRect(b.x,b.y,b.w,b.h);g.restore()}
+ // when "Fade" is ticked, switching the stream source dissolves from the old picture to the new one
+ const xf=document.createElement('canvas');xf.width=1280;xf.height=720;const xg=xf.getContext('2d');let xfT=0;
+ function draw(){drawCore();if(xfT){const a=1-(performance.now()-xfT)/500;if(a<=0)xfT=0;else{g.save();g.globalAlpha=a;g.drawImage(xf,0,0);g.restore()}}}
+ function drawCore(){
+  if(SRC=='slides'||!camS)return drawSlides();
+  if(SRC=='cam'){g.fillStyle='#000';g.fillRect(0,0,1280,720);if(camReady())cover(camEl,camEl.videoWidth,camEl.videoHeight);return drawOv()}
+  const b=pipBox();
+  if(SRC=='camslide'){g.fillStyle='#000';g.fillRect(0,0,1280,720);if(camReady())cover(camEl,camEl.videoWidth,camEl.videoHeight);
+   g.save();g.translate(b.x,b.y);g.scale(b.w/1280,b.w/1280);g.beginPath();g.rect(0,0,1280,720);g.clip();drawSlides(true);g.restore();pipFrame(b);return drawOv()}
+  drawSlides(true);  // 'slidecam'
+  if(camReady()){g.save();g.beginPath();g.rect(b.x,b.y,b.w,b.h);g.clip();coverIn(camEl,camEl.videoWidth,camEl.videoHeight,b.x,b.y,b.w,b.h);g.restore();pipFrame(b)}
+  drawOv()}
+ async function refreshCams(){try{const c=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput'),cur=$('#cam').value;
+   fillSel('#cam',c.length?c.map((d,i)=>[d.deviceId,d.label||'Camera '+(i+1)]):[['','No camera found']]);if(cur)try{$('#cam').value=cur}catch(e){}}catch(e){}}
+ function camStop(){if(camS)camS.getTracks().forEach(t=>t.stop());camS=null;camEl.srcObject=null}
+ async function camStart(){if(camS)return true;
+  try{const id=$('#cam').value;camS=await navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{}),width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:false});
+   camEl.srcObject=camS;await camEl.play();
+   camS.getVideoTracks()[0].addEventListener('ended',()=>{if(!camS)return;setSrc('slides');warn('⚠ The camera was disconnected, so the stream is showing slides again.');try{logEv('Camera lost — stream switched back to slides')}catch(e){}});
+   refreshCams();return true}catch(e){camStop();return false}}
+ function setSrc(m){SRC=m;$('#src').value=m;if(m=='slides')camStop()}
+ $('#src').onchange=async e=>{const m=e.target.value,fd=!!S.fade;if(fd)xg.drawImage(cv,0,0);
+  if(m!='slides'&&!await camStart()){setSrc('slides');warn('⚠ Could not open the camera. Check it is plugged in and allowed, and not in use by another app.');return}
+  setSrc(m);if(fd)xfT=performance.now();try{if(L)logEv('Stream now shows: '+e.target.selectedOptions[0].textContent)}catch(x){}};
+ $('#cam').onchange=async()=>{if(SRC=='slides')return;camStop();if(!await camStart()){setSrc('slides');warn('⚠ Could not open that camera, so the stream is showing slides.')}};
  // in-app stream preview: copies the stream picture (drawing it itself when not live)
  let pvT=null;$('#pvc').onchange=e=>{const c=$('#pvw'),x=c.getContext('2d');clearInterval(pvT);c.style.display=e.target.checked?'block':'none';
   if(e.target.checked)pvT=setInterval(()=>{try{if(!L)draw();x.drawImage(cv,0,0,320,180)}catch(_){}},150)};
@@ -539,13 +650,13 @@ else{
  const fmtD=s=>[s/3600|0,(s/60|0)%60,s%60|0].map(n=>String(n).padStart(2,'0')).join(':');
  function recStop(){const r=L&&L.rec;if(r){L.rec=null;try{r.state!='inactive'&&r.stop()}catch(e){}}}
  function recStart(){const mt=['video/webm;codecs=h264,opus','video/webm;codecs=vp8,opus'].find(m=>MediaRecorder.isTypeSupported(m));
-  const r=L.rec=new MediaRecorder(L.ms,mt?{mimeType:mt,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000});
+  L.h264=!!mt&&/h264/.test(mt);const r=L.rec=new MediaRecorder(L.ms,mt?{mimeType:mt,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000});
   r.ondataavailable=async e=>{if(L&&L.rec===r&&e.data.size)native.chunk(await e.data.arrayBuffer())};r.start(250);L.t0=Date.now()}
  async function connect(){if(!L)return;recStop();
-  if(!await native.start(L.key)){return liveStop('Could not start ffmpeg','bad')}
+  if(!await native.start({dests:L.dests})){return liveStop('Could not start ffmpeg','bad')}
   if(!L)return;L.conf=false;L.ls=Date.now();recStart();L.up=true;setSt('Connecting…','warn')}
  function liveStop(msg,c){if(!L)return;const l=L;L=null;logEv((msg?'Stopped: '+msg:'Stopped by you')+' — live '+fmtD((Date.now()-l.start)/1000)+', '+(l.drops||0)+' drop'+((l.drops||0)==1?'':'s'));clearInterval(l.tm);clearInterval(l.tk);clearInterval(l.mt);clearTimeout(l.rt);
-  Object.values(vids).forEach(v=>v.pause());try{l.rec&&l.rec.state!='inactive'&&l.rec.stop()}catch(e){}native.stop();try{l.ac.close()}catch(e){}
+  Object.values(vids).forEach(v=>v.pause());try{l.rec&&l.rec.state!='inactive'&&l.rec.stop()}catch(e){}native.stop();try{l.ac.close()}catch(e){}try{window.__recEnd&&window.__recEnd(l)}catch(e){}
   $('#go').textContent='Go live';$('#go').classList.remove('on');$('#meter i').style.width='0';setSt(msg||'Idle',c)}
  if(window.native){
   native.onStat(s=>{if(L){if(!L.conf){logEv(L.everLive?'Reconnected — live again':'Connected — live');L.dropAt&&logEv('  (was down for '+Math.round((Date.now()-L.dropAt)/1000)+' s)');L.dropAt=0}L.kbps=s.kbps;L.spd=s.speed;L.conf=true;L.everLive=true;L.ls=Date.now()}});
@@ -556,13 +667,42 @@ else{
    if(L.tries>=maxTries())return liveStop('Stream ended: '+(err||'unknown error'),'bad');
    L.tries++;setSt(`Reconnecting (${L.tries}${L.everLive?'':'/5'})… ${err||''}`,'warn');clearTimeout(L.rt);L.rt=setTimeout(connect,Math.min(3000*L.tries,12000))};
   native.onEnd((code,err)=>{if(!L)return;window.__reconn(err||'code '+code)})}
- $('#go').onclick=async()=>{
+  // ---- destinations (Facebook / YouTube / custom, optionally two at once) and local recording
+ {const pl=$('#plat'),pl2=$('#plat2');
+  const sync=()=>{$('#curlrow').hidden=!(pl.value=='custom'||(false));$('#d2box').hidden=!$('#d2on').checked;$('#curl2row').hidden=pl2.value!='custom'};
+  const keyPh=()=>{$('#key').placeholder=pl.value=='yt'?'YouTube stream key':pl.value=='fb'?'Facebook stream key':'Stream key'};
+  if(PF.plat)pl.value=PF.plat;if(PF.plat2)pl2.value=PF.plat2;$('#curl').value=PF.curl||'';$('#curl2').value=PF.curl2||'';$('#d2on').checked=!!PF.d2on;$('#recon').checked=!!PF.rec;
+  pl.onchange=()=>{pfSet('plat',pl.value);sync();keyPh()};pl2.onchange=()=>{pfSet('plat2',pl2.value);sync()};
+  $('#d2on').onchange=()=>{pfSet('d2on',$('#d2on').checked);sync()};
+  $('#curl').onchange=()=>pfSet('curl',$('#curl').value.trim());$('#curl2').onchange=()=>pfSet('curl2',$('#curl2').value.trim());
+  $('#curlrow').hidden=pl.value!='custom';sync();keyPh();
+  window.__dests=()=>{const d=[{plat:pl.value,base:$('#curl').value.trim(),key:$('#key').value.trim()}];if($('#d2on').checked)d.push({plat:pl2.value,base:$('#curl2').value.trim(),key:$('#key2').value.trim()});return d};
+  // recording
+  $('#recon').onchange=()=>pfSet('rec',$('#recon').checked);
+  $('#ccli').value=PF.ccli||'';$('#ccli').onchange=()=>pfSet('ccli',$('#ccli').value.trim().replace(/[^\w\- ]/g,'').slice(0,30));
+  $('#g1').oninput=()=>{if(L&&L.g1)L.g1.gain.value=$('#g1').value/100};$('#g2').oninput=()=>{if(L&&L.g2)L.g2.gain.value=$('#g2').value/100};
+  const showDir=async()=>{try{$('#recpath').textContent='Folder: '+(PF.recDir||await native.recDefDir())}catch(e){}};if(window.native&&native.recDefDir)showDir();
+  $('#recdir').onclick=async()=>{const d=await native.recDir();if(d){pfSet('recDir',d);showDir()}};
+  $('#recopen').onclick=()=>native.recOpen(PF.recDir||'');
+  if(window.native&&native.onRecErr)native.onRecErr(m=>{try{warn('⚠ Recording problem: '+m+' (is the disk full?)');logEv('Recording problem: '+m)}catch(e){}});
+  window.__recStart=async l=>{if(!$('#recon').checked)return;const r=await native.recStart(PF.recDir||'',!!l.h264);
+   if(!r||!r.ok){warn('⚠ Could not start recording: '+((r&&r.error)||'unknown error'));logEv('Recording could not start');return}
+   const mt=['video/webm;codecs=h264,opus','video/webm;codecs=vp8,opus'].find(m=>MediaRecorder.isTypeSupported(m));
+   const fr=new MediaRecorder(l.ms,mt?{mimeType:mt,videoBitsPerSecond:3500000}:{videoBitsPerSecond:3500000});
+   fr.ondataavailable=async e=>{if(e.data.size)native.recChunk(await e.data.arrayBuffer())};fr.start(1000);l.fr=fr;logEv('Recording to '+r.file)};
+  window.__recEnd=async l=>{if(!l.fr)return;const fr=l.fr;l.fr=null;
+   await new Promise(res=>{fr.onstop=()=>setTimeout(res,300);try{fr.state!='inactive'?fr.stop():res()}catch(e){res()}});
+   warn('Saving recording…');const r=await native.recStop();
+   if(r&&r.file){logEv('Recording saved: '+r.file+(r.converted?'':' (kept as .webm)'));warn('Recording saved: '+r.file.split(/[\\/]/).pop())}
+   else{logEv('Recording not saved'+(r&&r.error?': '+r.error:''));warn('')}}}
+$('#go').onclick=async()=>{
   if(!window.native)return setSt('Streaming needs the desktop app','bad');
   if(L)return liveStop();
-  const key=$('#key').value.trim();if(!key)return setSt('Enter stream key','warn');
+  const dests=window.__dests();if(!dests[0].key)return setSt('Enter stream key','warn');if(dests.length>1&&!dests[1].key)return setSt('Enter the second stream key (or untick “Also stream to a second place”)','warn');
+  if(dests.some(d=>d.plat=='custom'&&!/^rtmps?:\/\//i.test(d.base)))return setSt('Custom address must start with rtmp:// or rtmps://','warn');
   // pre-flight check: ask before going live if something looks wrong (nothing is blocked)
   {const w=[];
-   if(!$('#mic').options.length)w.push('No microphone is chosen (press Detect devices first). The stream will have no microphone sound.');
+   if(!$('#mic').options.length&&!$('#mic2').value)w.push('No microphone is chosen (press Detect devices first). The stream will have no microphone sound.');
    if(!navigator.onLine)w.push('The computer reports no internet connection.');
    if(native.missingFiles){const ps=[...new Set(S.slides.filter(s=>s.vid).map(s=>{try{return decodeURIComponent(s.vid.slice('pmedia://v/'.length))}catch(e){return''}}).filter(Boolean))];
     let miss=[];try{miss=ps.length?await native.missingFiles(ps):[]}catch(e){}
@@ -570,8 +710,9 @@ else{
    if(w.length&&!confirm('Before going live:\n\n• '+w.join('\n• ')+'\n\nGo live anyway?'))return}
   if(L)return;
   const ac=new AudioContext(),dest=ac.createMediaStreamDestination(),mix=ac.createGain(),an=ac.createAnalyser();an.fftSize=1024;mix.connect(dest);mix.connect(an);
-  L=window.__L={key,ac,mix,tries:0,up:false,start:Date.now(),kbps:0,spd:0};const l=L;
-  try{const m=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$('#mic').value?{exact:$('#mic').value}:undefined,echoCancellation:false}});ac.createMediaStreamSource(m).connect(mix)}catch(e){}
+  L=window.__L={dests,ac,mix,tries:0,up:false,start:Date.now(),kbps:0,spd:0};const l=L;
+  const addIn=async(sel,lvl,key)=>{try{const m=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$(sel).value?{exact:$(sel).value}:undefined,echoCancellation:false,autoGainControl:false}});const gn=ac.createGain();gn.gain.value=($(lvl).value||100)/100;ac.createMediaStreamSource(m).connect(gn);gn.connect(mix);L&&(L[key]=gn);return m}catch(e){return null}};
+  await addIn('#mic','#g1','g1');if($('#mic2').value){if(!await addIn('#mic2','#g2','g2')){try{logEv('Second audio input could not be opened')}catch(e){}}}
   if(L!==l)return;connectAu();
   draw();l.tm=setInterval(draw,33);
   l.ms=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
@@ -585,7 +726,7 @@ else{
    if(Date.now()-L.ls>20000){native.stop();return window.__reconn('no data was sent for 20 seconds')}
    if(Date.now()-L.ls>8000)return setSt('⚠ No data is being sent — check the internet connection (will retry)','bad');
    setSt(`● LIVE ${fmtD((Date.now()-L.start)/1000)}${L.kbps?' · '+L.kbps+' kb/s':''}${L.spd&&L.spd<.9?' · slow':''}`,L.spd&&L.spd<.9?'warn':'ok')},1000);
-  logEv('Go live pressed');$('#go').textContent='Stop';$('#go').classList.add('on');setSt('Connecting…','warn');await connect()};
+  logEv('Go live pressed'+(dests.length>1?' (2 destinations)':''));$('#go').textContent='Stop';$('#go').classList.add('on');setSt('Connecting…','warn');await connect();if(L===l)await window.__recStart(l)};
  // updates (desktop app only)
  if(window.native&&native.onUpdate){
   const u=$('#upd'),b=$('#updb');let manual=false;

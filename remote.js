@@ -19,15 +19,16 @@ body{margin:0;background:#14161a;color:#e8e8ea;font:16px system-ui,sans-serif;-w
 .row{display:flex;gap:8px;padding:8px}button{flex:1;padding:18px 8px;font-size:20px;border:0;border-radius:10px;background:#262b33;color:#e8e8ea}
 #nxt{flex:2;background:#4c8dff}button.on{background:#c0392b}
 #list div{padding:12px;border-bottom:1px solid #2c313a;white-space:pre-wrap;font-size:15px}#list div.cur{background:#223457}#list h4{margin:0;padding:8px 12px;background:#2c313a;font-size:12px;color:#aab}
-#msg{padding:8px;color:#ff6b6b;text-align:center}#fd{display:block;box-sizing:border-box;width:calc(100% - 16px);margin:0 8px 8px;padding:12px;font-size:17px;border-radius:10px;border:1px solid #2c313a;background:#1d2026;color:#e8e8ea}#fn{color:#8b90a0;font-size:13px;padding:0 12px 6px}#nxc{margin:0 8px 8px;padding:10px;border-radius:10px;background:#1d2026;border:1px solid #2c313a}#nxc b{display:block;color:#8b90a0;font-size:12px;font-weight:400;margin-bottom:4px}#nxc div{font-size:18px;white-space:pre-wrap;max-height:22vh;overflow:auto}</style></head><body>
+#msg{padding:8px;color:#ff6b6b;text-align:center}#spk{margin:0 8px 8px;background:#1d2026;border:1px solid #2c313a;border-radius:10px;padding:8px 10px}#spk summary{padding:4px 0;color:#c9ccd6}#smt{display:block;box-sizing:border-box;width:100%;margin:6px 0;padding:12px;font-size:17px;border-radius:10px;border:1px solid #2c313a;background:#14161a;color:#e8e8ea}#spk .row{padding:2px 0}#fd{display:block;box-sizing:border-box;width:calc(100% - 16px);margin:0 8px 8px;padding:12px;font-size:17px;border-radius:10px;border:1px solid #2c313a;background:#1d2026;color:#e8e8ea}#fn{color:#8b90a0;font-size:13px;padding:0 12px 6px}#nxc{margin:0 8px 8px;padding:10px;border-radius:10px;background:#1d2026;border:1px solid #2c313a}#nxc b{display:block;color:#8b90a0;font-size:12px;font-weight:400;margin-bottom:4px}#nxc div{font-size:18px;white-space:pre-wrap;max-height:22vh;overflow:auto}</style></head><body>
 <div id="top"><div id="cnt"></div><div id="now"></div></div>
 <div class="row"><button id="prv">◀ Prev</button><button id="nxt">Next ▶</button></div>
 <div id="nxc"><b>NEXT SLIDE</b><div id="nx"></div></div>
-<div class="row"><button id="bk">Black</button></div><div id="msg"></div>
+<div class="row"><button id="bk">Black</button></div>
+<details id="spk"><summary>Message to the speaker</summary><input id="smt" maxlength="140" placeholder="Type a message for the Stage view" autocomplete="off"><div class="row"><button id="sms">Show</button><button id="smc">Clear</button></div><div class="row" id="smq"></div></details><div id="msg"></div>
 <input id="fd" type="search" placeholder="Find a slide…" autocomplete="off"><div id="fn"></div><div id="list"></div>
 <script>
 const K=new URLSearchParams(location.search).get('k')||'',$=q=>document.querySelector(q);let last=-1;
-async function cmd(c,i){try{await fetch('/cmd?k='+K,{method:'POST',body:JSON.stringify({cmd:c,i})});poll()}catch(e){}}
+async function cmd(c,i){try{await fetch('/cmd?k='+K,{method:'POST',body:JSON.stringify(typeof i=='string'?{cmd:c,t:i}:{cmd:c,i})});poll()}catch(e){}}
 $('#prv').onclick=()=>cmd('prev');$('#nxt').onclick=()=>cmd('next');$('#bk').onclick=()=>cmd('black');
 let sv=-1,SL=[],cur=0;
 function draw(){const q=$('#fd').value.trim().toLowerCase(),L=$('#list');L.innerHTML='';let n=0,lastSec='';
@@ -36,6 +37,8 @@ function draw(){const q=$('#fd').value.trim().toLowerCase(),L=$('#list');L.inner
   const d=document.createElement('div');d.textContent=(i+1)+'. '+x.t;if(i==cur)d.className='cur';d.onclick=()=>{cmd('go',i);if(q){$('#fd').value='';draw()}};L.appendChild(d)});
  $('#fn').textContent=q?(n?n+' match'+(n>1?'es':''):'No match'):''}
 $('#fd').oninput=draw;
+const sm=t=>cmd('msg',t);$('#sms').onclick=()=>{const t=$('#smt').value.trim();if(t)cmd('msg',t)};$('#smc').onclick=()=>{$('#smt').value='';cmd('msg','')};
+['Wrap up please','5 minutes left','Slow down','Speak up'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('#smt').value=t;sm(t)};$('#smq').appendChild(b)});
 async function poll(){try{const r=await fetch('/state?k='+K);if(!r.ok){$('#msg').textContent=r.status==403?'Wrong or missing PIN in the address.':'Error '+r.status;return}
  $('#msg').textContent='';const s=await r.json();
  $('#cnt').textContent='Slide '+(s.i+1)+' of '+s.total+(s.black?'  —  SCREEN BLACK':'');$('#now').textContent=s.cur||'';
@@ -66,6 +69,7 @@ function handler(req, res) {
         const c = JSON.parse(body);
         if (c.cmd === 'go') { const i = Number(c.i); if (!Number.isInteger(i) || i < 0 || i > 5000) throw 0; onCmd({ cmd: 'go', i }); }
         else if (['next', 'prev', 'black'].includes(c.cmd)) onCmd({ cmd: c.cmd });
+        else if (c.cmd === 'msg') { if (typeof c.t !== 'string') throw 0; onCmd({ cmd: 'msg', t: c.t.slice(0, 140) }); }
         else throw 0;
         res.writeHead(200); res.end('ok');
       } catch (e) { res.writeHead(400); res.end('bad command'); }
