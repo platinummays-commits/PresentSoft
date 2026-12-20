@@ -1,9 +1,12 @@
-const { app, BrowserWindow, ipcMain, screen, protocol, net, systemPreferences, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, protocol, net, systemPreferences, shell, dialog } = require('electron');
 const { pathToFileURL } = require('url');
 const media = require('./media');
+const { relink } = require('./relink');
 const { autoUpdater } = require('electron-updater');
 const { spawn } = require('child_process');
 const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
 const remote = require('./remote');
 const ffmpeg = require('ffmpeg-static').replace('app.asar', 'app.asar.unpacked');
 let ff = null;
@@ -40,28 +43,220 @@ ipcMain.handle('files:missing', (e, paths) => {
   return paths.slice(0, 200).filter(p => typeof p === 'string' && path.isAbsolute(p) && media.OK.has(path.extname(p).toLowerCase()) && !require('fs').existsSync(p));
 });
 
-// ---- backups: plain JSON files in Documents/Presenter Backups (slides, saved styles, library)
-const fsx = require('fs'), crypto = require('crypto');
-const backupDir = () => path.join(app.getPath('documents'), 'Presenter Backups');
-const BK = /^presenter-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(-[a-z]+)?\.json$/;
-const listBackups = () => { try { return fsx.readdirSync(backupDir()).filter(n => BK.test(n)).sort().reverse(); } catch (e) { return []; } };
-ipcMain.handle('backup:write', (e, text, tag) => {
-  try {
-    if (typeof text !== 'string' || text.length > 200e6) return { ok: false, error: 'bad data' };
-    const dir = backupDir(); fsx.mkdirSync(dir, { recursive: true });
-    const hash = s => crypto.createHash('sha1').update(s).digest('hex');
-    const last = listBackups()[0];
-    if (last && tag !== 'manual') { try { if (hash(fsx.readFileSync(path.join(dir, last), 'utf8')) === hash(text)) return { ok: true, name: last, same: true }; } catch (x) {} }
-    const d = new Date(), z = n => String(n).padStart(2, '0');
-    const name = 'presenter-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + '-' + z(d.getMinutes()) + '-' + z(d.getSeconds()) + (/^[a-z]{1,10}$/.test(tag || '') ? '-' + tag : '') + '.json';
-    fsx.writeFileSync(path.join(dir, name), text);
-    listBackups().slice(40).forEach(n => { try { fsx.unlinkSync(path.join(dir, n)); } catch (x) {} });   // keep the newest 40
-    return { ok: true, name };
-  } catch (err) { return { ok: false, error: String(err.message || err) }; }
+// look for moved video files by name (only a single clear match is returned)
+ipcMain.handle('files:relink', async (e, missing, dirs) => {
+  const hints = [];
+  for (const n of ['videos', 'downloads', 'desktop', 'documents']) { try { hints.push(app.getPath(n)); } catch (_) {} }
+  (Array.isArray(dirs) ? dirs : []).slice(0, 50).forEach(d => { if (typeof d === 'string') hints.unshift(d); });
+  try { return await relink(missing, hints); } catch (_) { return {}; }
 });
-ipcMain.handle('backup:list', () => listBackups());
-ipcMain.handle('backup:read', (e, name) => { if (!BK.test(String(name))) return null; try { return fsx.readFileSync(path.join(backupDir(), name), 'utf8'); } catch (x) { return null; } });
-ipcMain.handle('backup:open', () => { fsx.mkdirSync(backupDir(), { recursive: true }); return shell.openPath(backupDir()); });
+
+// ---------- Automatic backups of slides, library, templates and song log ----------
+// Saved as plain JSON files in Documents/Presenter Backups (easy to find, and they survive reinstalling the app).
+// Older backups from the app's own data folder, and backups made by other Presenter builds, are listed too.
+const KEEP_BACKUPS = 40;
+const BK_RE = /^presenter-(backup-[\d-]+|\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(-[a-z]{1,10})?)\.json$/;
+let lastBackupHash = '';
+function backupDir() { try { return path.join(app.getPath('documents'), 'Presenter Backups'); } catch (_) { return path.join(app.getPath('userData'), 'backups'); } }
+function oldBackupDir() { return path.join(app.getPath('userData'), 'backups'); }
+function backupFiles() {
+  const out = [], seen = new Set();
+  for (const dir of [backupDir(), oldBackupDir()]) {
+    let names = []; try { names = fs.readdirSync(dir); } catch (_) {}
+    for (const f of names) { if (!BK_RE.test(f) || seen.has(f)) continue; try { const s = fs.statSync(path.join(dir, f)); seen.add(f); out.push({ name: f, dir, time: s.mtimeMs, size: s.size }); } catch (_) {} }
+  }
+  return out.sort((a, b) => b.time - a.time);
+}
+function backupSave(data, manual) {
+  try {
+    if (!data || typeof data !== 'object') return { ok: false };
+    const keys = ['pres', 'lib', 'tpls', 'pvtr', 'prefs', 'songlog'];
+    const out = { app: 'Presenter', saved: new Date().toISOString() };
+    for (const k of keys) if (typeof data[k] === 'string' && data[k].length < 60e6) out[k] = data[k];
+    if (!out.pres && !out.lib) return { ok: false };
+    const body = JSON.stringify(out);
+    const h = crypto.createHash('sha1').update(JSON.stringify({ ...out, saved: '' })).digest('hex');
+    if (h === lastBackupHash && !manual) return { ok: true, same: true };
+    const dir = backupDir(); fs.mkdirSync(dir, { recursive: true });
+    const d = new Date(), p2 = n => String(n).padStart(2, '0');
+    const name = `presenter-backup-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.json`;
+    fs.writeFileSync(path.join(dir, name), body);
+    lastBackupHash = h;
+    backupFiles().filter(f => f.dir === dir).slice(KEEP_BACKUPS).forEach(f => { try { fs.unlinkSync(path.join(f.dir, f.name)); } catch (_) {} });
+    return { ok: true, name, dir };
+  } catch (err) { return { ok: false, error: String(err.message || err).slice(0, 120) }; }
+}
+ipcMain.handle('backup:save', (e, data, manual) => backupSave(data, !!manual));
+ipcMain.on('backup:saveSync', (e, data) => { e.returnValue = backupSave(data, false); });   // used as the window closes
+ipcMain.handle('backup:list', () => backupFiles().slice(0, KEEP_BACKUPS).map(f => ({ name: f.name, time: f.time, size: f.size })));
+ipcMain.handle('backup:read', (e, name) => {
+  try { if (typeof name !== 'string' || !BK_RE.test(name)) return null; const f = backupFiles().find(x => x.name === name); return f ? fs.readFileSync(path.join(f.dir, f.name), 'utf8') : null; } catch (_) { return null; }
+});
+ipcMain.handle('backup:open', async () => { try { fs.mkdirSync(backupDir(), { recursive: true }); await shell.openPath(backupDir()); return true; } catch (_) { return false; } });
+
+// copy a chosen video into Presenter's own folder so it cannot go missing when files are moved
+ipcMain.handle('media:import', async (e, src) => {
+  try {
+    if (typeof src !== 'string' || !path.isAbsolute(src) || !media.OK.has(path.extname(src).toLowerCase())) return { ok: false, error: 'Not a video file' };
+    const st = await fs.promises.stat(src);
+    const dir = path.join(app.getPath('userData'), 'media'); await fs.promises.mkdir(dir, { recursive: true });
+    if (path.dirname(src) === dir) return { ok: true, path: src, same: true };
+    const id = crypto.createHash('sha1').update(src + '|' + st.size + '|' + st.mtimeMs).digest('hex').slice(0, 8);
+    const dest = path.join(dir, id + '-' + path.basename(src).replace(/[^\w.\- ]+/g, '_'));
+    let have = false; try { have = (await fs.promises.stat(dest)).size === st.size; } catch (_) {}
+    if (!have) { const tmp = dest + '.part'; await fs.promises.copyFile(src, tmp); await fs.promises.rename(tmp, dest); }
+    return { ok: true, path: dest, mb: Math.round(st.size / 1e5) / 10 };
+  } catch (err) { return { ok: false, error: String(err.message || err).slice(0, 100) }; }
+});
+
+// ---------- Disk storage for slides, library, templates (replaces the browser's small storage) ----------
+const STORE_KEYS = ['pres', 'lib', 'tpls', 'pvtr', 'prefs', 'songlog', 'bibles'];
+function storeDir() { return path.join(app.getPath('userData'), 'store'); }
+function storeSet(k, v) {
+  if (!STORE_KEYS.includes(k) || typeof v !== 'string' || v.length > 200e6) return { ok: false, error: 'bad data' };
+  if (k !== 'pvtr') { try { JSON.parse(v); } catch (_) { return { ok: false, error: 'not valid data' }; } }
+  try {
+    const dir = storeDir(); fs.mkdirSync(dir, { recursive: true });
+    const f = path.join(dir, k + '.json'), tmp = f + '.tmp';
+    fs.writeFileSync(tmp, v);
+    try { if (fs.existsSync(f)) fs.copyFileSync(f, f + '.bak'); } catch (_) {}
+    fs.renameSync(tmp, f);
+    return { ok: true };
+  } catch (err) { return { ok: false, error: String(err.message || err).slice(0, 100) }; }
+}
+ipcMain.on('store:load', e => {
+  const out = {};
+  for (const k of STORE_KEYS) {
+    const f = path.join(storeDir(), k + '.json');
+    for (const p of [f, f + '.bak']) {
+      try { const s = fs.readFileSync(p, 'utf8'); if (k !== 'pvtr') JSON.parse(s); out[k] = s; break; } catch (_) {}
+    }
+  }
+  e.returnValue = out;
+});
+ipcMain.handle('store:set', (e, k, v) => storeSet(k, v));
+ipcMain.on('store:setSync', (e, k, v) => { e.returnValue = storeSet(k, v); });
+
+// ---------- Stream log (drops and reconnects, kept for looking back after a service) ----------
+function streamLogFile() { return path.join(app.getPath('userData'), 'stream-log.txt'); }
+ipcMain.on('log:append', (e, lines) => {
+  try {
+    if (!Array.isArray(lines)) return;
+    const txt = lines.slice(0, 50).map(l => String(l).replace(/[\r\n]+/g, ' ').slice(0, 300)).join('\n') + '\n';
+    const f = streamLogFile();
+    try { if (fs.statSync(f).size > 600000) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').slice(-250000)); } catch (_) {}
+    fs.appendFileSync(f, txt);
+  } catch (_) {}
+});
+ipcMain.handle('log:open', async () => { try { const f = streamLogFile(); if (!fs.existsSync(f)) fs.writeFileSync(f, ''); shell.showItemInFolder(f); return true; } catch (_) { return false; } });
+
+// ---------- Recording the stream to a file on this computer ----------
+let recW = null, recInfo = null;
+function defaultRecDir() { try { return path.join(app.getPath('videos'), 'Presenter recordings'); } catch (_) { return path.join(app.getPath('userData'), 'recordings'); } }
+ipcMain.handle('rec:start', (e, dir, h264) => {
+  try {
+    if (recW) { try { recW.end(); } catch (_) {} recW = null; }
+    if (typeof dir !== 'string' || !dir || !path.isAbsolute(dir)) dir = defaultRecDir();
+    fs.mkdirSync(dir, { recursive: true });
+    const d = new Date(), p2 = n => String(n).padStart(2, '0');
+    const file = path.join(dir, `Presenter-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.webm`);
+    const w = recW = fs.createWriteStream(file);
+    recInfo = { file, h264: !!h264, err: '' };
+    w.on('error', err => { recInfo && (recInfo.err = String(err.message || err).slice(0, 100)); try { e.sender.isDestroyed() || e.sender.send('rec:err', recInfo.err); } catch (_) {} });
+    return { ok: true, file };
+  } catch (err) { return { ok: false, error: String(err.message || err).slice(0, 100) }; }
+});
+ipcMain.on('rec:chunk', (e, buf) => { if (recW && recW.writable && recW.writableLength < 64 * 1024 * 1024) recW.write(Buffer.from(buf)); });
+ipcMain.handle('rec:stop', async () => {
+  const w = recW, info = recInfo; recW = null; recInfo = null;
+  if (!w || !info) return { ok: false };
+  await new Promise(r => w.end(r));
+  const mp4 = info.file.replace(/\.webm$/, '.mp4');
+  try {
+    if (fs.statSync(info.file).size < 1000) { fs.unlinkSync(info.file); return { ok: false, error: 'nothing was recorded' }; }
+    // convert to a normal .mp4 (video copied when it is already H.264, so this is quick)
+    const args = ['-y', '-fflags', '+genpts', '-i', info.file, '-c:v', info.h264 ? 'copy' : 'libx264', ...(info.h264 ? [] : ['-preset', 'veryfast', '-crf', '23']), '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', mp4];
+    const code = await new Promise(res => { const p = spawn(ffmpeg, args, { stdio: 'ignore' }); p.on('error', () => res(-1)); p.on('exit', c => res(c)); });
+    if (code === 0 && fs.existsSync(mp4) && fs.statSync(mp4).size > 1000) { try { fs.unlinkSync(info.file); } catch (_) {} return { ok: true, file: mp4, converted: true }; }
+    return { ok: true, file: info.file, converted: false };
+  } catch (err) { return { ok: !!fs.existsSync(info.file), file: info.file, converted: false, error: String(err.message || err).slice(0, 100) }; }
+});
+ipcMain.handle('rec:dir', async () => {
+  try { const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'], title: 'Where should recordings be saved?' }); return r.canceled || !r.filePaths[0] ? null : r.filePaths[0]; } catch (_) { return null; }
+});
+ipcMain.handle('rec:open', async (e, dir) => { try { const d = typeof dir === 'string' && path.isAbsolute(dir) ? dir : defaultRecDir(); fs.mkdirSync(d, { recursive: true }); await shell.openPath(d); return d; } catch (_) { return ''; } });
+ipcMain.handle('rec:defdir', () => defaultRecDir());
+
+// ---------- Import slide text from PowerPoint / ProPresenter files ----------
+ipcMain.handle('import:buffer', async (e, name, buf) => {
+  try {
+    if (typeof name !== 'string' || !/\.(pptx|pro6|pro)$/i.test(name) || !buf || buf.byteLength > 150e6) return { ok: false, error: 'Unsupported file' };
+    const slides = await require('./importers').importFile(name, Buffer.from(buf));
+    return { ok: true, name: path.basename(name, path.extname(name)).slice(0, 60), slides };
+  } catch (err) {
+    const msg = String(err.message || err);
+    return { ok: false, error: /zip|central directory|corrupt/i.test(msg) ? 'That file could not be read. Is it a real .pptx?' : msg.slice(0, 140) };
+  }
+});
+ipcMain.handle('import:file', async () => {
+  try {
+    const r = await dialog.showOpenDialog({ title: 'Import slides', properties: ['openFile'], filters: [{ name: 'PowerPoint or ProPresenter', extensions: ['pptx', 'pro6', 'pro'] }] });
+    if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
+    const f = r.filePaths[0];
+    if ((await fs.promises.stat(f)).size > 150e6) return { ok: false, error: 'That file is too large (over 150 MB).' };
+    const slides = await require('./importers').importFile(f, await fs.promises.readFile(f));
+    return { ok: true, name: path.basename(f, path.extname(f)).slice(0, 60), slides };
+  } catch (err) {
+    const msg = String(err.message || err);
+    return { ok: false, error: /zip|central directory|corrupt/i.test(msg) ? 'That file could not be read. Is it a real .pptx? (Old .ppt files are not supported: in PowerPoint use Save As .pptx.)' : msg.slice(0, 140) };
+  }
+});
+
+// ---------- Background library (pictures and videos kept for reuse) ----------
+function bgDir() { return path.join(app.getPath('userData'), 'backgrounds'); }
+const BG_ID = /^[0-9a-f]{12}$/;
+const dataUrlOk = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+ipcMain.handle('bg:list', () => {
+  try {
+    const dir = bgDir(); if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir).filter(f => /^[0-9a-f]{12}\.json$/.test(f)).map(f => {
+      try {
+        const id = f.slice(0, 12), meta = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+        const th = fs.readFileSync(path.join(dir, id + '.thumb.jpg')).toString('base64');
+        return { id, name: String(meta.name || '').slice(0, 60), kind: meta.kind === 'vid' ? 'vid' : 'img', added: meta.added || 0, thumb: 'data:image/jpeg;base64,' + th };
+      } catch (_) { return null; }
+    }).filter(Boolean).sort((a, b) => b.added - a.added).slice(0, 300);
+  } catch (_) { return []; }
+});
+ipcMain.handle('bg:save', (e, it) => {
+  try {
+    if (!it || typeof it !== 'object' || !dataUrlOk(it.thumb) || it.thumb.length > 400000) return { ok: false, error: 'bad data' };
+    const dir = bgDir(); fs.mkdirSync(dir, { recursive: true });
+    const id = crypto.randomBytes(6).toString('hex'), meta = { name: String(it.name || 'Background').slice(0, 60), kind: it.kind === 'vid' ? 'vid' : 'img', added: Date.now() };
+    if (meta.kind === 'img') {
+      if (!dataUrlOk(it.data) || it.data.length > 40e6) return { ok: false, error: 'bad picture' };
+      fs.writeFileSync(path.join(dir, id + '.img'), Buffer.from(it.data.split(',')[1], 'base64'));
+      meta.mime = it.data.slice(5, it.data.indexOf(';'));
+    } else {
+      if (typeof it.path !== 'string' || !path.isAbsolute(it.path) || !media.OK.has(path.extname(it.path).toLowerCase())) return { ok: false, error: 'bad video' };
+      meta.path = it.path;
+    }
+    fs.writeFileSync(path.join(dir, id + '.thumb.jpg'), Buffer.from(it.thumb.split(',')[1], 'base64'));
+    fs.writeFileSync(path.join(dir, id + '.json'), JSON.stringify(meta));
+    return { ok: true, id };
+  } catch (err) { return { ok: false, error: String(err.message || err).slice(0, 100) }; }
+});
+ipcMain.handle('bg:get', (e, id) => {
+  try {
+    if (typeof id !== 'string' || !BG_ID.test(id)) return null;
+    const dir = bgDir(), meta = JSON.parse(fs.readFileSync(path.join(dir, id + '.json'), 'utf8'));
+    if (meta.kind === 'vid') return { kind: 'vid', path: meta.path, exists: fs.existsSync(meta.path) };
+    return { kind: 'img', data: 'data:' + (meta.mime || 'image/jpeg') + ';base64,' + fs.readFileSync(path.join(dir, id + '.img')).toString('base64') };
+  } catch (_) { return null; }
+});
+ipcMain.handle('bg:del', (e, id) => {
+  try { if (typeof id !== 'string' || !BG_ID.test(id)) return false; const dir = bgDir(); for (const x of ['.json', '.thumb.jpg', '.img']) { try { fs.unlinkSync(path.join(dir, id + x)); } catch (_) {} } return true; } catch (_) { return false; }
+});
 
 ipcMain.handle('screens', () => screen.getAllDisplays().map((d, i) => ({
   label: d.label || 'Screen ' + (i + 1), width: d.size.width, height: d.size.height,
@@ -83,31 +278,36 @@ function friendly(tail) {
   return String(bad || tail[tail.length - 1] || '').slice(0, 140);
 }
 
-// where the stream goes: Facebook (default), YouTube, or any RTMP/RTMPS address
-function rtmpTarget(key, dest) {
-  const kind = dest && dest.kind;
-  key = String(key || '').trim();
-  if (kind === 'youtube') return key ? 'rtmps://a.rtmps.youtube.com:443/live2/' + key : null;
-  if (kind === 'custom') {
-    const u = String((dest && dest.url) || '').trim();
-    if (!/^rtmps?:\/\/[^\s]+$/i.test(u)) return null;
-    return key ? u.replace(/\/+$/, '') + '/' + key : u;
-  }
-  return key ? (process.env.PRESENTER_RTMP_BASE || 'rtmps://live-api-s.facebook.com:443/rtmp/') + key : null; // env override is for testing only
+// Build the address to stream to. Only rtmp:// and rtmps:// are allowed, and the key may not contain characters that
+// would confuse ffmpeg's output list.
+function destUrl(d) {
+  if (!d || typeof d.key !== 'string' || !d.key.trim()) return null;
+  const key = d.key.trim();
+  let base;
+  if (d.plat === 'fb') base = process.env.PRESENTER_RTMP_BASE || 'rtmps://live-api-s.facebook.com:443/rtmp/'; // env override is for testing only
+  else if (d.plat === 'yt') base = process.env.PRESENTER_RTMP_BASE_YT || 'rtmps://a.rtmps.youtube.com:443/live2/';
+  else if (d.plat === 'custom') base = String(d.base || '').trim();
+  else return null;
+  if (!/^rtmps?:\/\/[^\s|\[\]'"]+$/i.test(base)) return null;
+  if (/[\s|\[\]'"\\]/.test(key)) return null;
+  if (!base.endsWith('/')) base += '/';
+  return { url: base + key, key };
 }
-ipcMain.handle('stream:start', (e, key, dest) => {
+ipcMain.handle('stream:start', (e, spec) => {
   stop();
-  const target = rtmpTarget(key, dest);
-  if (!target) return false;
-  const secrets = [String(key || '').trim(), target].filter(Boolean);
-  const redact = ln => secrets.reduce((s, x) => s.split(x).join('***'), ln);
   const send = (ch, ...a) => { try { if (!e.sender.isDestroyed()) e.sender.send(ch, ...a); } catch (_) {} };
   try {
+    if (typeof spec === 'string') spec = { dests: [{ plat: 'fb', key: spec }] };
+    const ds = ((spec && Array.isArray(spec.dests)) ? spec.dests : []).slice(0, 2).map(destUrl);
+    if (!ds.length || ds.some(x => !x)) return false;
+    const key = ds.map(d => d.key);
+    const out = ds.length === 1
+      ? ['-f', 'flv', ds[0].url]
+      : ['-map', '0:v', '-map', '0:a?', '-f', 'tee', ds.map(d => '[f=flv:onfail=ignore]' + d.url).join('|')];
     const p = ff = spawn(ffmpeg, ['-i', 'pipe:0', '-r', '30',
       '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', '2500k', '-maxrate', '2500k',
       '-bufsize', '5000k', '-g', '60', '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac', '-b:a', '128k', '-ar', '44100',
-      '-f', 'flv', target]);
+      '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', ...out]);
     const tail = []; let lastStat = 0;
     p.stderr.on('data', d => {
       for (const ln of d.toString().split(/\r|\n/).filter(Boolean)) {
@@ -120,8 +320,8 @@ ipcMain.handle('stream:start', (e, key, dest) => {
             send('stream:stat', { kbps: m ? Math.round(+m[1]) : 0, speed: sp ? +sp[1] : 0 });
           }
         } else {
-          if (!NOISE.test(ln)) { tail.push(redact(ln)); if (tail.length > 8) tail.shift(); }
-          process.stderr.write(redact(ln) + '\n');
+          if (!NOISE.test(ln)) { let t = ln; key.forEach(k => { t = t.split(k).join('***'); }); tail.push(t); if (tail.length > 8) tail.shift(); }
+          { let t = ln; key.forEach(k => { t = t.split(k).join('***'); }); process.stderr.write(t + '\n'); }
         }
       }
     });

@@ -15,6 +15,8 @@ const clean = t => t.replace(/\r/g, '').split('\n').map(l => l.replace(/\s+$/, '
 // ---------- PowerPoint ----------
 function pptxSlideText(xml) {
   const paras = [];
+  // leave out slide numbers, footers and dates (placeholder shapes)
+  xml = xml.replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<p:ph\b[^>]*type="(?:sldNum|ftr|dt)"[\s\S]*?<\/p:sp>/g, '');
   for (const pm of xml.matchAll(/<a:p[ >][\s\S]*?<\/a:p>/g)) {
     let line = '';
     for (const tm of pm[0].matchAll(/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>|<a:br\s*\/?>/g)) line += tm[0].startsWith('<a:br') ? '\n' : ent(tm[1]);
