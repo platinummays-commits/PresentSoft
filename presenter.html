@@ -3,34 +3,15 @@
 <style>
 :root{--bg:#14161a;--p:#1d2026;--t:#e8e8ea;--m:#8b90a0;--a:#4c8dff;--l:#2c313a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
-#app{height:100vh;display:grid;grid-template-columns:220px 1fr;grid-template-rows:auto auto 1fr}
-header{grid-column:1/3;display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}
+#app{height:100vh;display:grid;grid-template-columns:220px 1fr 310px;grid-template-rows:auto 1fr}
+header{grid-column:1/4;display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}
 header h1{font-size:15px;margin:0 8px 0 0}header h1+span{margin-right:auto}
-[hidden]{display:none!important}
-.grp{display:flex;gap:6px;align-items:center;padding-left:12px;border-left:1px solid var(--l)}
-#livebar{grid-column:1/3;display:flex;gap:10px;align-items:center;padding:6px 12px;background:#181b21;border-bottom:1px solid var(--l)}
-#livebar .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m)}
-#livebar #key{width:190px}#livebar #plat{max-width:130px}#livebar #src{max-width:190px}#livebar #go{padding:7px 20px;font-weight:700;background:#1f6f4a;border-color:#2a8f61}#livebar #go:hover{border-color:#5fd39b}
-#livebar #go.on{background:#c0392b;border-color:#c0392b}#livebar #st{font-weight:600}
-#livebar #meter{width:160px;margin:0;flex:none}
-#tabs{display:flex;gap:2px;margin-bottom:14px;border-bottom:1px solid var(--l)}
-#tabs button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 22px;color:var(--m);font-size:14px;font-weight:600}
-#tabs button:hover{color:var(--t)}#tabs button.on{color:var(--t);border-bottom-color:var(--a);background:transparent}
-.tab{max-width:920px}
-#tab-edit .row>#tpn{max-width:none!important;flex:1 1 130px;min-width:130px}
-@media(min-width:1180px){#tab-lib,#tab-live{max-width:1400px;column-count:2;column-gap:16px}#tab-lib .card,#tab-live .card{break-inside:avoid}}
-#tab-edit{max-width:1400px}
-@media(max-width:1179px){#tab-edit #prev{max-width:520px}}#tab-edit #prev{max-width:none;width:100%}
-@media(min-width:1180px){#tab-edit:not([hidden]){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}#tab-edit .card{margin-bottom:0}}
-.card{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:12px 14px;margin-bottom:14px}
-.card>h2:first-child{margin-top:0}
 button,select,input,textarea{background:#262b33;color:var(--t);border:1px solid var(--l);border-radius:6px;padding:6px 9px;font:inherit;max-width:100%}
 button{cursor:pointer}button:hover{border-color:var(--a)}button.on{background:var(--a);border-color:var(--a)}
 aside{overflow:auto;padding:10px;background:var(--p)}main{overflow:auto;padding:14px}
 h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--m);margin:14px 0 6px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.row>select,.row>input[type=text],.row>input[type=password]{flex:1;min-width:0}
 .slide{container-type:inline-size;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;position:relative;white-space:pre-wrap;background-size:cover}
-.slide[data-ft]::after{content:attr(data-ft);position:absolute;left:4cqw;right:4cqw;bottom:1.4cqw;text-align:center;font-size:1.9cqw;font-weight:400;line-height:1.25;opacity:.85;z-index:1;text-shadow:0 .2cqw .6cqw #000;white-space:normal;pointer-events:none}
 .bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.tx{position:relative;z-index:1;width:100%;font-size:calc(var(--fs,8)*1cqw);font-weight:700;line-height:1.2;padding:4cqw 7cqw;text-shadow:0 .2cqw .6cqw #0008}
 .tx[data-sh=outline],.rb[data-sh=outline]{text-shadow:none;-webkit-text-stroke:.35cqw #000;paint-order:stroke fill}
 .tx[data-sh=none],.rb[data-sh=none]{text-shadow:none}
@@ -52,130 +33,103 @@ body.output,body.stage{background:#000;overflow:hidden}
 #lto b{display:block;font-size:3.4vw;line-height:1.2}#lto span{display:block;font-size:2.4vw;line-height:1.2;color:#ddd}
 #tmo{position:absolute;inset:0;background:#000d;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center}#tmo.on{display:flex}
 #tmo div{font-size:22vw;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}#tmo span{font-size:4vw;color:#bbb}
-#smsg{display:none;position:fixed;left:0;right:0;top:0;z-index:5;padding:1.4vw 2vw;background:#ffc14d;color:#000;font-size:4.6vw;font-weight:800;text-align:center;line-height:1.15}#smsg.on{display:block}
 #stg{display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:16px;height:100vh;color:#fff}
 #stg .slide{border:1px solid #333;border-radius:8px}#clk{font-size:6vw;font-weight:700}#tmr{font-size:5vw;font-weight:700;color:#ffc14d}#stg h3{margin:12px 0 6px;color:#999;font-weight:400}
 </style>
 <div id="app">
 <header><h1>Presenter <small id="ver"></small></h1><span id="upd"></span><button id="updb" hidden></button><span id="warn"></span><span id="vwarn" style="color:#ffc14d;font-size:12px;cursor:pointer" title="Click to re-check"></span>
-<div class="grp"><select id="secsel" title="Jump to section" style="display:none"></select><input id="find" type="search" placeholder="Find slide… (Ctrl+F)" title="Type to jump to a slide by its text. Enter = next match, Shift+Enter = previous, Esc = clear" style="width:200px"><small id="findn" style="opacity:.7"></small></div><div class="grp"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button></div><div class="grp"><button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button></div><div class="grp"><label class="chk" title="Fade between slides"><input type="checkbox" id="fadec"> Fade</label><label class="chk" title="Show the next lyrics underneath, and slide them up when you advance"><input type="checkbox" id="rollc"> Lyric roll</label></div><div class="grp"><button id="addb">+ Slide</button><button id="dup">Duplicate</button><button id="del">Delete</button><button id="mup" title="Move slide up">▲</button><button id="mdn" title="Move slide down">▼</button></div></header>
-<div id="livebar"><select id="plat" title="Where to stream"><option value="fb">Facebook</option><option value="yt">YouTube</option><option value="custom">Custom address</option></select><input type="password" id="key" placeholder="Stream key" title="Paste the stream key from Facebook / YouTube here (it is never saved)"><select id="src" title="What the Facebook stream shows. The projector Output view always shows the slides."><option value="slides">Stream: Slides</option><option value="cam">Stream: Camera</option><option value="camslide">Camera + small slides</option><option value="slidecam">Slides + small camera</option></select><button id="go">Go live</button><span id="st">Idle</span><div id="meter" title="Stream audio level"><i></i></div></div>
+<select id="secsel" title="Jump to section" style="display:none"></select><label class="chk" title="Fade between slides"><input type="checkbox" id="fadec"> Fade</label>
+<button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button>
+<button id="prv">◀</button><button id="nxt">▶</button><button id="bk">Black (B)</button><label class="chk" title="Show the next lyrics underneath, and slide them up when you advance"><input type="checkbox" id="rollc"> Lyric roll</label>
+<button id="addb">+ Slide</button><button id="dup">Duplicate</button><button id="del">Delete</button><button id="mup" title="Move slide up">▲</button><button id="mdn" title="Move slide down">▼</button></header>
 <aside id="list"></aside>
-<main><nav id="tabs"><button data-tab="edit" class="on">Edit</button><button data-tab="lib">Library</button><button data-tab="live">Live</button></nav><section id="tab-edit" class="tab"><div class="slide" id="prev"><div class="tx"></div></div>
-<div class="card"><textarea id="t" placeholder="Slide text"></textarea>
+<main><div class="slide" id="prev"><div class="tx"></div></div>
+<textarea id="t" placeholder="Slide text"></textarea>
 <div class="row"><input type="text" id="sec" placeholder="Section label for this slide (e.g. Song 1, Sermon) — shows in the list" style="flex:1"></div>
-<div class="row"><input type="text" id="ft" placeholder="Credits / footer for this slide (small text at the bottom, e.g. Words: John Newton · CCLI #22025)" style="flex:1" maxlength="200"></div>
 <div class="row"><label>Background <input type="color" id="bg"></label><label>Text <input type="color" id="c"></label>
 <label>Size <input type="range" id="fs" min="3" max="16" step=".5"> <input type="number" id="fsn" min="1" max="40" step=".5"></label>
-<button id="imb">Image…</button><button id="vdb" title="Looping video background (desktop app)">Video…</button><label class="chk" title="Copy the video into Presenter's own folder so it never goes missing if you move or delete the original (uses disk space)"><input type="checkbox" id="vcopy"> Copy</label><button id="imc">Clear image/video</button><input type="file" id="vdf" accept="video/*" hidden><input type="file" id="imf" accept="image/*" hidden></div>
+<button id="imb">Image…</button><button id="vdb" title="Looping video background (desktop app)">Video…</button><label class="chk" title="Play the video's own sound on Output and in the stream"><input type="checkbox" id="vsc"> Video sound</label><button id="imc">Clear image/video</button><input type="file" id="vdf" accept="video/*" hidden><input type="file" id="imf" accept="image/*" hidden></div>
 <div class="row"><label>Align <select id="al"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label>
 <label>Position <select id="va"><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label>
 <label>Font <select id="ff"><option value="sans">Sans</option><option value="serif">Serif</option><option value="impact">Impact</option><option value="mono">Mono</option><option value="script">Script</option></select></label>
 <label>Effect <select id="sh"><option value="soft">Soft shadow</option><option value="outline">Outline</option><option value="none">None</option></select></label></div>
 <div class="row"><label>Style <select id="tpl"></select></label><button id="tpa">Apply to slide</button><button id="tpall">Apply to all</button>
 <input type="text" id="tpn" placeholder="Name for current style" style="max-width:170px"><button id="tps">Save style</button></div>
-<small>Position applies when Lyric roll is off (rolling lyrics use fixed positions).</small></div></section><section id="tab-lib" class="tab" hidden><div class="card"><h2>Scripture (KJV and WEB, work offline)</h2>
+<small>Position applies when Lyric roll is off (rolling lyrics use fixed positions).</small>
+<h2>Scripture (KJV and WEB, work offline)</h2>
 <div class="row"><select id="scr_tr" title="Translation"><option value="KJV">KJV</option><option value="WEB">WEB</option></select><input type="text" id="scr_ref" placeholder="e.g. John 3:16-18, Psalm 23, 1 Cor 13:4-7" style="flex:1"><select id="scr_n"><option value="0">Auto split</option><option value="1">1 verse / slide</option><option value="2">2 verses / slide</option><option value="3">3 verses / slide</option></select><button id="scr_add">Add slides</button></div><small id="scr_msg"></small>
-<details style="margin:6px 0"><summary>Paste your own verses (NIV or any translation)</summary>
+<details open style="margin:6px 0"><summary>Paste your own verses (NIV or any translation)</summary>
 <div class="row" style="margin-top:6px"><input type="text" id="pv_ref" placeholder="Reference, e.g. John 3:16-18" style="flex:1"><input type="text" id="pv_tr" value="NIV" title="Translation label shown on the slide" style="width:80px"></div>
 <textarea id="pv_text" placeholder="Paste the verses here — verse numbers are fine and get tidied up." style="width:100%;height:90px"></textarea>
 <div class="row"><select id="pv_n"><option value="0">Auto split</option><option value="1">1 verse / slide</option><option value="2">2 verses / slide</option><option value="3">3 verses / slide</option></select><button id="pv_add">Add slides</button></div>
-<small id="pv_msg">Only paste text you are allowed to use. For the NIV, Biblica allows up to 500 verses, never a whole book, and “(NIV)” must follow each quotation.</small></details></div>
-<div class="card"><h2>Songs &amp; saved presentations</h2>
+<small id="pv_msg">Only paste text you are allowed to use. For the NIV, Biblica allows up to 500 verses, never a whole book, and “(NIV)” must follow each quotation.</small></details>
+<h2>Songs &amp; saved presentations</h2>
 <div class="row"><select id="lib_sel" style="flex:1"></select><button id="lib_ins">Insert after this slide</button><button id="lib_edit">Edit</button><button id="lib_del">Delete</button></div>
 <div class="row"><input type="text" id="lib_name" placeholder="Name" style="flex:1"><select id="lib_kind"><option value="song">Song (lyrics below)</option><option value="deck">Whole current deck</option></select><label>Lines/slide <select id="lib_lpp"><option value="0">Blank-line split</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label></div>
 <textarea id="lib_text" placeholder="Lyrics. Mark sections like [Verse 1] and [Chorus], then list the order below to repeat the chorus automatically." style="width:100%;height:120px"></textarea>
-<div class="row"><input type="text" id="lib_order" placeholder="Order (optional): Verse 1, Chorus, Verse 2, Chorus" style="flex:1"><button id="lib_save">Save</button></div>
-<div class="row"><input type="text" id="lib_ft" placeholder="Credits for this song (author, CCLI song number…) — shown small on the slides" style="flex:1" maxlength="200"><select id="lib_ftm"><option value="first">on the first slide</option><option value="all">on every slide</option><option value="last">on the last slide</option></select></div>
-<div class="row"><small>Church CCLI licence number</small><input type="text" id="ccli" placeholder="added to the credits of songs that have them" style="flex:1" maxlength="30"></div><small id="lib_msg">Saved decks keep text, styles and images.</small></div>
-<div class="card"><h2>Services (a saved running order of songs and decks)</h2>
-<div class="row"><select id="sv_sel" style="flex:1"></select><button id="sv_ins" title="Insert every item, in order, after this slide">Insert whole service</button><button id="sv_edit">Edit</button><button id="sv_del">Delete</button></div>
-<div class="row"><input type="text" id="sv_name" placeholder="Service name (e.g. Sunday 10am)" style="flex:1"><button id="sv_add" title="Add the item chosen in the library list above">Add chosen item</button><button id="sv_save">Save service</button></div>
-<div id="sv_list" style="font-size:13px"></div><small id="sv_msg"></small></div>
-<div class="card" id="bgcard"><h2>Backgrounds (pictures &amp; videos to reuse)</h2>
-<div class="row"><button id="bga">Add pictures…</button><button id="bgv">Add video…</button><input type="file" id="bgaf" accept="image/*" multiple hidden><input type="file" id="bgvf" accept="video/*" hidden><small id="bgm" style="opacity:.75"></small></div>
-<div id="bgg" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;max-height:210px;overflow:auto"></div>
-<div class="row"><button id="bgs">Use on this slide</button><button id="bgall">Use on all slides</button><button id="bgd">Delete</button></div></div>
-<div class="card"><h2>Bulk add (blank line = new slide)</h2><textarea id="bulk" style="width:100%;height:90px" placeholder="Paste lyrics or notes…"></textarea>
-<div class="row"><button id="bulkb">Add as slides</button><button id="impx" title="Bring in the words from a PowerPoint (.pptx) or ProPresenter (.pro6 / .pro) file">Import PowerPoint / ProPresenter…</button><button id="exp">Export JSON</button><button id="imp">Import JSON</button><input type="file" id="impf" hidden></div>
-<div class="row" id="bkrow" hidden><button id="bko" title="Slides, library and templates are saved here automatically every few minutes">Open backups folder</button><button id="bkl" title="Pick one of the automatic backups from a list (newest first)">Recover older version…</button><button id="bkr" title="Put slides, library and templates back from a backup file">Restore backup…</button><input type="file" id="bkf" accept=".json" hidden><small id="bkm" style="opacity:.7"></small></div>
-<div class="row" id="bklrow" hidden><select id="bks" style="flex:1"></select><button id="bkgo">Restore this one</button><button id="bkcx">Cancel</button></div>
-<small>Keys: ← → Space to advance, B for black, Ctrl+Z / Ctrl+Y undo / redo. Drag slides in the left list to reorder. Output window: F or double-click for fullscreen, Esc to exit fullscreen / close it.</small></div>
-</section><section id="tab-live" class="tab" hidden><div class="card"><h2>Views</h2>
+<div class="row"><input type="text" id="lib_order" placeholder="Order (optional): Verse 1, Chorus, Verse 2, Chorus" style="flex:1"><input type="text" id="lib_ccli" placeholder="CCLI song # (optional)" style="width:150px"><button id="lib_save">Save</button></div><small id="lib_msg">Saved decks keep text and styles but not images.</small>
+<h2>Bulk add (blank line = new slide)</h2><textarea id="bulk" style="width:100%;height:90px" placeholder="Paste lyrics or notes…"></textarea>
+<div class="row"><button id="bulkb">Add as slides</button><button id="exp">Export JSON</button><button id="imp">Import JSON</button><input type="file" id="impf" hidden></div>
+<div class="row"><button id="ppb">Import PowerPoint…</button><input type="file" id="ppf" accept=".pptx" hidden><small>Brings in the text of each slide (.pptx). Pictures and layout are not imported.</small></div>
+<h2>Song log (for CCLI reporting)</h2>
+<div class="row"><button id="sl_csv">Download CSV</button><button id="sl_clear">Clear log</button></div>
+<small id="sl_msg"></small>
+<h2>Backups</h2>
+<div class="row"><button id="bk_now">Back up now</button><button id="bk_open">Open folder</button><button id="bk_file">Restore from file…</button><input type="file" id="bk_f" accept=".json" hidden></div>
+<div class="row"><select id="bk_list" style="flex:1"></select><button id="bk_rest">Restore</button></div>
+<small id="bk_msg">Backs up slides, saved styles and the library every 5 minutes (when something changed) and when you close the app.</small>
+<small>Keys: ← → Space to advance, B for black, Ctrl+Z / Ctrl+Y undo / redo. Drag slides in the left list to reorder. Output window: F or double-click for fullscreen, Esc to exit fullscreen / close it.</small></main>
+<aside>
+<h2>Views</h2>
 <div class="row"><select id="scr"><option>Click “Detect devices”</option></select></div>
 <div class="row"><button id="oo">Open Output</button><button id="os">Open Stage</button><button id="cv">Close views</button></div>
-<div class="row"><button id="det">Detect devices</button></div></div>
-<div class="card"><h2>Overlays</h2>
+<div class="row"><button id="det">Detect devices</button></div>
+<h2>Overlays</h2>
 <div class="row"><input type="text" id="lt1" placeholder="Lower third: name / verse"><input type="text" id="lt2" placeholder="Second line (optional)"></div>
 <div class="row"><button id="ltb">Show lower third</button></div>
-<div class="row"><input type="text" id="sm1" placeholder="Message to the speaker (shows on the Stage view only)" style="flex:1" maxlength="140"><button id="smb" title="Show this message on the Stage view">Show on Stage</button><button id="smx">Clear</button></div>
-<div class="row" id="smq"></div>
 <div class="row"><input type="number" id="tmin" value="5" min="0.1" step="0.5" style="width:70px"><small>min</small><input type="text" id="tml" placeholder="Label (e.g. Service starts in)"></div>
-<div class="row"><button id="tms">Start countdown</button><button id="tmx">Stop</button><span id="tmst"></span></div></div>
-<div class="card"><h2>Audio</h2>
+<div class="row"><button id="tms">Start countdown</button><button id="tmx">Stop</button><span id="tmst"></span></div>
+<h2>Audio</h2>
 <div class="row"><small>Input (mic / mixer)</small><select id="mic"></select></div>
-<div class="row"><small>Level</small><input type="range" id="g1" min="0" max="150" value="100" style="flex:1" title="Volume of this input in the stream (changes live)"></div>
-<div class="row"><small>Second input (camera / capture card)</small><select id="mic2"><option value="">None</option></select></div>
-<div class="row"><small>Level</small><input type="range" id="g2" min="0" max="150" value="100" style="flex:1" title="Volume of the second input in the stream (changes live)"></div>
-<small id="mic2h" style="display:block;opacity:.8"></small>
 <div class="row"><small>Output (speakers)</small><select id="spk"></select></div>
-<div class="row"><button id="mf">Load audio…</button><button id="pl">Play/Pause</button><input type="file" id="mff" accept="audio/*,video/*" hidden></div></div>
-<div class="card"><h2>Stream settings</h2>
-
-
-<div class="row" id="curlrow" hidden><input type="text" id="curl" placeholder="Custom address, e.g. rtmp://server/live (the key is added at the end)" style="flex:1"></div>
-<label class="chk" style="margin:4px 0"><input type="checkbox" id="d2on"> Also stream to a second place at the same time</label>
-<div id="d2box" hidden><div class="row"><select id="plat2"><option value="yt">YouTube</option><option value="fb">Facebook</option><option value="custom">Custom address</option></select><input type="password" id="key2" placeholder="Second stream key" style="flex:1"></div><div class="row" id="curl2row" hidden><input type="text" id="curl2" placeholder="Custom address for the second place" style="flex:1"></div></div>
-<div class="row"><small>Camera</small><select id="cam"><option value="">Default camera</option></select></div>
-<div class="row"><small>Small picture</small><select id="pipc"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select><select id="pips"><option value="S">Small</option><option value="M" selected>Medium</option><option value="L">Large</option></select></div>
-<small style="opacity:.75;display:block;margin:0 0 6px">Choose what the stream shows with the box beside Go live. Lower thirds and the countdown show over the camera too. “Black” blanks the slides only, not the camera. The projector Output view always shows the slides.</small>
-<details id="slog" style="font-size:12px;margin:2px 8px"><summary>Stream log (drops &amp; reconnects)</summary><div id="slogl" style="max-height:110px;overflow:auto;white-space:pre-wrap;opacity:.85;margin:4px 0"></div><button id="slogo" title="Show the saved log file (kept between sessions)">Show log file</button></details>
-
+<div class="row"><button id="mf">Load audio…</button><button id="pl">Play/Pause</button><input type="file" id="mff" accept="audio/*,video/*" hidden></div>
+<h2>Live stream</h2>
+<div class="row"><select id="dest" title="Where to send the stream"><option value="facebook">Facebook Live</option><option value="youtube">YouTube Live</option><option value="custom">Other (RTMP address)</option></select></div>
+<div class="row" id="desturl_row" style="display:none"><input type="text" id="desturl" placeholder="rtmp:// or rtmps:// address" style="flex:1"></div>
+<div class="row"><input type="password" id="key" placeholder="Stream key"></div>
+<div class="row"><button id="go">Go live</button><span id="st">Idle</span></div>
+<div id="meter" title="Stream audio level"><i></i></div>
 <label class="chk" title="See exactly what the stream will show, even before you go live"><input type="checkbox" id="pvc"> Show stream preview</label><canvas id="pvw" width="320" height="180" style="display:none;width:100%;border-radius:6px;margin-top:4px;background:#000"></canvas>
-<small id="fbnote">Streams the slides (or the camera, see the box beside Go live) at 1280×720 plus audio straight to Facebook. Reconnects automatically if the stream drops.</small></div>
-<div class="card"><h2>Recording</h2><label class="chk"><input type="checkbox" id="recon"> Also save a video file on this computer while live</label>
-<div class="row"><button id="recdir">Choose folder…</button><button id="recopen">Open folder</button></div><small id="recpath" style="display:block;opacity:.75;word-break:break-all"></small>
-<small style="display:block;opacity:.75;margin-top:4px">Saved as an .mp4 when you stop. It keeps recording through any stream drops, so a bad connection does not lose the service.</small></div>
-<div class="card"><h2>Phone remote</h2>
+<small id="fbnote">Streams the Output view (1280×720) plus audio straight to Facebook, YouTube or any RTMP server. Reconnects automatically if the stream drops.</small>
+<h2>Phone remote</h2>
 <div class="row"><button id="rm">Start phone remote</button></div>
 <small id="rm_url" style="white-space:pre-wrap;word-break:break-all">Control slides from a phone or tablet on the same Wi-Fi.</small>
-<div id="rm_qr" style="margin-top:6px"></div></div>
-<div class="card"><h2>About</h2>
-<div class="row" id="aboutrow"><button id="chk">Check for updates</button></div></div>
-</section></main></div>
+<div id="rm_qr" style="margin-top:6px"></div>
+<h2>About</h2>
+<div class="row" id="aboutrow"><button id="chk">Check for updates</button></div>
+</aside></div>
 <div id="out"><div class="slide"><div class="tx"></div></div><div id="lto"><b></b><span></span></div><div id="tmo"><div></div><span></span></div></div>
-<div id="stg"><div id="smsg"></div><div><div class="slide" id="sc"><div class="tx"></div></div><h3>Now</h3><div id="clk"></div><div id="tmr"></div></div>
+<div id="stg"><div><div class="slide" id="sc"><div class="tx"></div></div><h3>Now</h3><div id="clk"></div><div id="tmr"></div></div>
 <div><h3>Next</h3><div class="slide" id="sn"><div class="tx"></div></div></div></div>
 <script>
 const $=q=>document.querySelector(q),mode=location.hash.slice(1),wins=[],imgs={};
-// Storage: on the desktop app everything is kept in files in the app's data folder (no size limit);
-// in a plain browser it falls back to localStorage. Old data is moved across the first time.
-const ST=(()=>{const nat=()=>window.native&&native.storeGet;
- return{get(k){if(mode&&k=='pres')return undefined;if(!nat())return localStorage[k];let v=native.storeGet(k);
-   if(v===undefined){try{const o=localStorage[k];if(o!==undefined){native.storeSet(k,o);v=o}}catch(e){}}return v},
-  set(k,v){if(!nat()){localStorage[k]=v;return}native.storeSet(k,v).then(r=>{if(r&&!r.ok)try{warn('⚠ Not saved to disk: '+(r.error||'unknown error'))}catch(e){}},()=>{})},
-  flush(){if(nat())try{native.storeFlush()}catch(e){}}}})();
-// small settings kept between launches (stream destination, recording folder, ...). Stream keys are never saved.
-let PF={};try{PF=JSON.parse(ST.get('prefs')||'{}')||{}}catch(e){PF={}}
-const pfSet=(k,v)=>{PF[k]=v;try{ST.set('prefs',JSON.stringify(PF))}catch(e){}};
 document.body.className=mode;
 const FF={sans:'system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',impact:'Impact,"Arial Black",sans-serif',mono:'Consolas,"Courier New",monospace',script:'"Segoe Script","Brush Script MT",cursive'};
-const def=()=>({t:'',bg:'#0b1d3a',c:'#ffffff',fs:8,img:'',vid:'',sec:'',al:'center',va:'middle',ff:'sans',sh:'soft'});
+const def=()=>({t:'',bg:'#0b1d3a',c:'#ffffff',fs:8,img:'',vid:'',vs:false,song:'',sec:'',al:'center',va:'middle',ff:'sans',sh:'soft'});
 // ---- validate any state coming from storage / import / other windows
 const HEX=/^#[0-9a-f]{6}$/i,AL=['left','center','right'],VA=['top','middle','bottom'],SH=['soft','outline','none'];
 function sane(x,fresh){try{if(!x||typeof x!='object'||!Array.isArray(x.slides))return null;
  const sl=x.slides.filter(s=>s&&typeof s=='object').map(s=>{const o=def();
-  if(typeof s.t=='string')o.t=s.t;if(typeof s.sec=='string')o.sec=s.sec.slice(0,60);if(typeof s.ft=='string'&&s.ft.trim())o.ft=s.ft.slice(0,200);if(typeof s.vid=='string'&&/^pmedia:\/\/v\//.test(s.vid)&&s.vid.length<1000)o.vid=s.vid;if(HEX.test(s.bg))o.bg=s.bg;if(HEX.test(s.c))o.c=s.c;const f=+s.fs;if(f>=1&&f<=40)o.fs=f;
+  if(typeof s.t=='string')o.t=s.t;if(typeof s.sec=='string')o.sec=s.sec.slice(0,60);if(typeof s.vid=='string'&&/^pmedia:\/\/v\//.test(s.vid)&&s.vid.length<1000)o.vid=s.vid;if(s.vs===true)o.vs=true;if(typeof s.song=='string')o.song=s.song.slice(0,60);if(HEX.test(s.bg))o.bg=s.bg;if(HEX.test(s.c))o.c=s.c;const f=+s.fs;if(f>=1&&f<=40)o.fs=f;
   if(typeof s.img=='string'&&/^data:image\//.test(s.img))o.img=s.img;
   if(AL.includes(s.al))o.al=s.al;if(VA.includes(s.va))o.va=s.va;if(SH.includes(s.sh))o.sh=s.sh;if(FF[s.ff])o.ff=s.ff;return o});
  if(!sl.length)return null;
  const n={slides:sl,i:Math.max(0,Math.min(sl.length-1,Number.isInteger(x.i)?x.i:0)),black:!!x.black,roll:!!x.roll,fade:!!x.fade,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''}};
  if(!fresh){if(x.lt&&typeof x.lt=='object')n.lt={on:!!x.lt.on,l1:String(x.lt.l1||'').slice(0,200),l2:String(x.lt.l2||'').slice(0,200)};
-  if(x.tm&&typeof x.tm=='object')n.tm={on:!!x.tm.on,end:+x.tm.end||0,label:String(x.tm.label||'').slice(0,100)};
-  if(x.sm&&typeof x.sm=='object')n.sm={on:!!x.sm.on,t:String(x.sm.t||'').slice(0,140)}}
+  if(x.tm&&typeof x.tm=='object')n.tm={on:!!x.tm.on,end:+x.tm.end||0,label:String(x.tm.label||'').slice(0,100)}}
  return n}catch(e){return null}}
 const START=()=>({i:0,black:false,roll:false,fade:false,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''},slides:[{...def(),t:'Welcome'},{...def(),t:'Amazing grace,\nhow sweet the sound',bg:'#1b3a2b'}]});
-let S;try{S=sane(JSON.parse(ST.get('pres')),true)}catch(e){}
+let S;try{S=sane(JSON.parse(localStorage.pres),true)}catch(e){}
 S=S||START();
 const cur=()=>S.slides[S.i];
 const mk=()=>{const d=document.createElement('div');d.className='slide';d.innerHTML='<div class="tx"></div>';return d};
@@ -211,14 +165,15 @@ function rollRender(){
   const st=bst(it,el._hf,T.e);el.style.top=st.y*100+'%';el.style.opacity=st.o;el.style.transform=`translate(-50%,-50%) scale(${st.k})`});
  for(const k in rb)if(!keep[k]){rb[k].remove();delete rb[k]}
  cancelAnimationFrame(raf);if(!T.done)raf=requestAnimationFrame(rollRender)}
-function setVid(el,src){let v=el.querySelector(':scope>video.bgv');if(!src){if(v)v.remove();return}
- if(!v){v=document.createElement('video');v.className='bgv';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;el.insertBefore(v,el.firstChild)}
+function setVid(el,src,snd){let v=el.querySelector(':scope>video.bgv');if(!src){if(v)v.remove();return}
+ if(!v){v=document.createElement('video');v.className='bgv';v.loop=true;v.autoplay=true;v.playsInline=true;el.insertBefore(v,el.firstChild)}
+ v.muted=!snd;
  if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.play().catch(()=>{})}}
-function paint(el,s,blk,noVid){setVid(el,noVid?'':(s&&s.vid));el.style.background=s?(s.img?`center/cover url("${s.img}")`:s.bg):'#000';el.style.color=s?s.c:'#fff';const x=el.querySelector(':scope>.tx');
- x.style.setProperty('--fs',s?s.fs:8);x.textContent=s?s.t:'';el.classList.toggle('blk',!!blk);if(s&&s.ft&&!blk)el.dataset.ft=s.ft;else delete el.dataset.ft;
+function paint(el,s,blk,noVid){setVid(el,noVid?'':(s&&s.vid),mode=='output'&&!blk&&!!(s&&s.vs));el.style.background=s?(s.img?`center/cover url("${s.img}")`:s.bg):'#000';el.style.color=s?s.c:'#fff';const x=el.querySelector(':scope>.tx');
+ x.style.setProperty('--fs',s?s.fs:8);x.textContent=s?s.t:'';el.classList.toggle('blk',!!blk);
  if(s){x.style.textAlign=s.al;x.style.fontFamily=FF[s.ff];x.dataset.sh=s.sh;el.style.alignItems={top:'flex-start',bottom:'flex-end'}[s.va]||'center'}}
 // overlays (Output + Stage)
-function tickOv(){const sm=$('#smsg');if(sm){const m=S.sm||{},t=m.on&&m.t?String(m.t):'';if(sm.textContent!==t)sm.textContent=t;sm.classList.toggle('on',!!t)}const tm=S.tm||{},t=tm.on?fmtT(tm.end-Date.now()):'',a=$('#tmo div'),c=$('#tmr');if(a&&tm.on)a.textContent=t;if(c){const r=tm.on?tm.end-Date.now():0;c.textContent=tm.on&&r<=0?'+'+fmtT(-r)+' over':t;c.style.color=tm.on&&r<=60000?'#ff6b6b':'';c.style.opacity=tm.on&&r<=0&&(Date.now()/500|0)%2?.35:1}const p=$('#tmst');if(p)p.textContent=t}
+function tickOv(){const tm=S.tm||{},t=tm.on?fmtT(tm.end-Date.now()):'',a=$('#tmo div'),c=$('#tmr');if(a&&tm.on)a.textContent=t;if(c)c.textContent=t;const p=$('#tmst');if(p)p.textContent=t}
 function ovShow(){const b=!!S.black,lt=S.lt||{},tm=S.tm||{},L=$('#lto');
  L.classList.toggle('on',!b&&!!lt.on&&!!(lt.l1||lt.l2));L.firstChild.textContent=lt.l1||'';L.lastChild.textContent=lt.l2||'';
  $('#tmo').classList.toggle('on',!b&&!!tm.on);$('#tmo span').textContent=tm.label||'';tickOv()}
@@ -235,7 +190,7 @@ function show(){
  const ss=$('#secsel'),secs=S.slides.map((s,i)=>s.sec?[i,s.sec]:null).filter(Boolean);ss.style.display=secs.length?'':'none';
  ss.innerHTML=secs.map(([i,n])=>`<option value="${i}">▸ ${n.replace(/[<&]/g,'')}</option>`).join('');
  let at=0;secs.forEach(([i],k)=>{if(i<=S.i)at=k});if(secs.length)ss.selectedIndex=at;
- paint($('#prev'),cur(),S.black);$('#bk').classList.toggle('on',S.black);$('#ltb').classList.toggle('on',!!(S.lt&&S.lt.on));$('#smb').classList.toggle('on',!!(S.sm&&S.sm.on));
+ paint($('#prev'),cur(),S.black);$('#bk').classList.toggle('on',S.black);$('#ltb').classList.toggle('on',!!(S.lt&&S.lt.on));
 }
 // ---- undo / redo (images are stored by reference so history stays small)
 const imgIds=new Map(),imgArr=[],ref=v=>{if(!imgIds.has(v)){imgIds.set(v,imgArr.length);imgArr.push(v)}return'@@'+imgIds.get(v)};
@@ -243,19 +198,19 @@ const SNAP=()=>JSON.stringify(S,(k,v)=>k=='img'&&v?ref(v):v);
 const UNSNAP=j=>JSON.parse(j,(k,v)=>k=='img'&&typeof v=='string'&&v.startsWith('@@')?imgArr[+v.slice(2)]:v);
 const HST={u:[],r:[],k:'',t:0};
 function snap(key){const n=Date.now();if(key&&key===HST.k&&n-HST.t<1500){HST.t=n;return}HST.k=key||'';HST.t=n;HST.u.push(SNAP());if(HST.u.length>60)HST.u.shift();HST.r=[]}
-function restore(j){const n=sane(UNSNAP(j));if(!n)return;n.roll=S.roll;n.fade=S.fade;n.lt=S.lt;n.tm=S.tm;n.sm=S.sm;S=n;HST.k='';fill();upd()}
+function restore(j){const n=sane(UNSNAP(j));if(!n)return;n.roll=S.roll;n.fade=S.fade;n.lt=S.lt;n.tm=S.tm;S=n;HST.k='';fill();upd()}
 function undo(){if(!HST.u.length)return;HST.r.push(SNAP());restore(HST.u.pop())}
 function redo(){if(!HST.r.length)return;HST.u.push(SNAP());restore(HST.r.pop())}
 function move(from,to){if(from===to||to<0||to>=S.slides.length||from<0||from>=S.slides.length)return;snap();const[x]=S.slides.splice(from,1);S.slides.splice(to,0,x);S.i=to;fill();upd()}
-function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;$('#fadec').checked=!!S.fade;$('#sec').value=s.sec||'';$('#ft').value=s.ft||'';
- $('#al').value=s.al;$('#va').value=s.va;$('#ff').value=s.ff;$('#sh').value=s.sh}
+function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;$('#fadec').checked=!!S.fade;$('#sec').value=s.sec||'';
+ $('#vsc').checked=!!s.vs;$('#al').value=s.al;$('#va').value=s.va;$('#ff').value=s.ff;$('#sh').value=s.sh}
 const warn=m=>{const e=$('#warn');if(e)e.textContent=m};
-let svT=0;function save(){if(window.__noSave)return;try{ST.set('pres',JSON.stringify(S));warn('')}catch(e){warn('⚠ Not saved (storage full). Export JSON now.')}}
-addEventListener('beforeunload',()=>{if(!mode){save();ST.flush()}});addEventListener('visibilitychange',()=>{if(!mode&&document.hidden){save();ST.flush()}});
+let svT=0;function save(){try{localStorage.pres=JSON.stringify(S);warn('')}catch(e){warn('⚠ Not saved (storage full). Export JSON now.')}}
+addEventListener('beforeunload',()=>{if(!mode)save()});addEventListener('visibilitychange',()=>{if(!mode&&document.hidden)save()});
 function sync(){clearTimeout(svT);svT=setTimeout(save,400);
  for(let i=wins.length-1;i>=0;i--){if(wins[i].closed)wins.splice(i,1);else wins[i].postMessage({S},'*')}}
 let rmPush=()=>{};
-function upd(){show();sync();rmPush()}
+function upd(){show();sync();rmPush();if(window.__trk)window.__trk()}
 function go(n){S.i=Math.max(0,Math.min(S.slides.length-1,n));fill();upd()}
 function key(k){if(k==' '||k=='ArrowRight'||k=='PageDown')go(S.i+1);else if(k=='ArrowLeft'||k=='PageUp')go(S.i-1);else if(k=='b'||k=='B'){S.black=!S.black;upd()}}
 addEventListener('message',e=>{const d=e.data||{};if(d.S){const n=sane(d.S);if(n){S=n;show()}}if(!mode){if(d.ready)sync();if(d.key)key(d.key)}});
@@ -274,7 +229,7 @@ else{
   'Scripture (serif, left)':{bg:'#f4efe3',c:'#2a2118',fs:6.5,al:'left',va:'top',ff:'serif',sh:'none'},
   'Big & bold':{bg:'#111111',c:'#ffd84d',fs:12,al:'center',va:'middle',ff:'sans',sh:'soft'},
   'Lyrics low':{bg:'#0b1d3a',c:'#ffffff',fs:7,al:'center',va:'bottom',ff:'sans',sh:'soft'}};
- let TPLU={};try{TPLU=JSON.parse(ST.get('tpls'))||{}}catch(e){}
+ let TPLU={};try{TPLU=JSON.parse(localStorage.tpls)||{}}catch(e){}
  const tplAll=()=>({...TPL0,...TPLU});
  const fillTpl=()=>$('#tpl').innerHTML=Object.keys(tplAll()).map(n=>`<option>${n.replace(/[<&]/g,'')}</option>`).join('');
  const tplSel=()=>tplAll()[$('#tpl').value];
@@ -282,7 +237,7 @@ else{
  $('#tpa').onclick=()=>{const t=tplSel();if(!t)return;snap();applyT(cur(),t);cur().img='';cur().vid='';fill();upd()};
  $('#tpall').onclick=()=>{const t=tplSel();if(!t||!confirm('Apply this style to every slide?'))return;snap();S.slides.forEach(s=>applyT(s,t));fill();upd()};
  $('#tps').onclick=()=>{const n=$('#tpn').value.trim().slice(0,40);if(!n)return;const s=cur();TPLU[n]={bg:s.bg,c:s.c,fs:s.fs,al:s.al,va:s.va,ff:s.ff,sh:s.sh};
-  try{ST.set('tpls',JSON.stringify(TPLU))}catch(e){}fillTpl();$('#tpl').value=n;$('#tpn').value=''};
+  try{localStorage.tpls=JSON.stringify(TPLU)}catch(e){}fillTpl();$('#tpl').value=n;$('#tpn').value=''};
  fillTpl();
  $('#prv').onclick=()=>go(S.i-1);$('#nxt').onclick=()=>go(S.i+1);$('#bk').onclick=()=>key('b');
  $('#undo').onclick=undo;$('#redo').onclick=redo;$('#mup').onclick=()=>move(S.i,S.i-1);$('#mdn').onclick=()=>move(S.i,S.i+1);
@@ -292,24 +247,59 @@ else{
   if(!confirm('Delete slide '+(S.i+1)+'? (You can undo with Ctrl+Z.)'))return;snap();S.slides.splice(S.i,1);go(Math.min(S.i,S.slides.length-1))};
  $('#rollc').onchange=e=>{S.roll=e.target.checked;upd()};$('#fadec').onchange=e=>{S.fade=e.target.checked;upd()};
  $('#secsel').onchange=e=>go(+e.target.value);$('#sec').oninput=e=>{snap('sec'+S.i);cur().sec=e.target.value.slice(0,60);upd()};
- $('#ft').oninput=e=>{snap('ft'+S.i);const v=e.target.value.slice(0,200);if(v.trim())cur().ft=v;else delete cur().ft;upd()};
  $('#t').oninput=e=>{snap('t'+S.i);cur().t=e.target.value;upd()};
  $('#bg').oninput=e=>{snap('bg'+S.i);cur().bg=e.target.value;cur().img='';cur().vid='';upd()};
  $('#c').oninput=e=>{snap('c'+S.i);cur().c=e.target.value;upd()};
  $('#fs').oninput=e=>{snap('fs'+S.i);cur().fs=+e.target.value;$('#fsn').value=cur().fs;upd()};
  $('#fsn').oninput=e=>{const v=parseFloat(e.target.value);if(!(v>=1&&v<=40))return;snap('fs'+S.i);cur().fs=v;$('#fs').value=v;upd()};
+ $('#vsc').onchange=e=>{snap('vs'+S.i);cur().vs=e.target.checked;upd()};
  [['al'],['va'],['ff'],['sh']].forEach(([k])=>$('#'+k).onchange=e=>{snap(k+S.i);cur()[k]=e.target.value;upd()});
  $('#imb').onclick=()=>$('#imf').click();$('#imc').onclick=()=>{snap();cur().img='';cur().vid='';upd()};
  $('#vdb').onclick=()=>$('#vdf').click();
- $('#vdf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let p='';try{p=window.native&&native.pathFor?native.pathFor(f):''}catch(x){}
-  if(!p)return alert('Video backgrounds need the desktop app (could not find the file location).');
-  (async()=>{if($('#vcopy')&&$('#vcopy').checked&&native.importMedia){const w=$('#vwarn');if(w)w.textContent='Copying video…';
-    const r=await native.importMedia(p);if(r&&r.ok)p=r.path;else alert('Could not copy the video ('+((r&&r.error)||'unknown error')+'). It will be used from where it is.');if(w)w.textContent=''}
-   const url='pmedia://v/'+encodeURIComponent(p);snap();cur().vid=url;cur().img='';upd()})()};
+ const VEXT=/\.(mp4|m4v|webm|mov|ogv)$/i,IEXT=/\.(png|jpe?g|gif|webp|bmp)$/i;
+ const isVid=f=>/^video\//.test(f.type)||VEXT.test(f.name),isImg=f=>/^image\//.test(f.type)||IEXT.test(f.name);
+ const vidUrl=f=>{let p='';try{p=window.native&&native.pathFor?native.pathFor(f):''}catch(x){}return p?'pmedia://v/'+encodeURIComponent(p):''};
+ const imgData=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>shrink(r.result,ok);r.onerror=no;r.readAsDataURL(f)});
+ $('#vdf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=vidUrl(f);
+  if(!u)return alert('Video backgrounds need the desktop app (could not find the file location).');snap();cur().vid=u;cur().img='';upd()};
  function shrink(src,cb){const im=new Image();im.onload=()=>{const k=Math.min(1,1920/im.naturalWidth,1080/im.naturalHeight);if(k>=1&&src.length<1.5e6)return cb(src);
   const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.85))};
   im.onerror=()=>alert('Could not read that image.');im.src=src}
- $('#imf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>shrink(r.result,u=>{snap();cur().img=u;upd()});r.readAsDataURL(f)};
+ // PowerPoint import: reads the text of every slide from a .pptx (a zip of XML files), in slide order
+ const NSA='http://schemas.openxmlformats.org/drawingml/2006/main',NSP='http://schemas.openxmlformats.org/presentationml/2006/main',NSR='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ async function pptxTexts(file){
+  if(!window.JSZip)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='jszip.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  const z=await JSZip.loadAsync(await file.arrayBuffer()),rd=async n=>{const f=z.file(n);return f?await f.async('string'):null},dp=new DOMParser(),X=t=>dp.parseFromString(t,'application/xml');
+  const pres=await rd('ppt/presentation.xml'),rels=await rd('ppt/_rels/presentation.xml.rels');if(!pres||!rels)throw new Error('not a PowerPoint file');
+  const rm={};[...X(rels).getElementsByTagName('Relationship')].forEach(r=>rm[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const ids=[...X(pres).getElementsByTagNameNS(NSP,'sldId')].map(e=>e.getAttributeNS(NSR,'id')),out=[];
+  for(const id of ids){let t=rm[id];if(!t)continue;const xml=await rd('ppt/'+t.replace(/^\/?(ppt\/)?/,''));if(!xml){out.push('');continue}
+   const parts=[];for(const sp of X(xml).getElementsByTagNameNS(NSP,'sp')){
+    const ph=sp.getElementsByTagNameNS(NSP,'ph')[0];if(ph&&/^(sldNum|ftr|dt)$/.test(ph.getAttribute('type')||''))continue;
+    const paras=[];for(const p of sp.getElementsByTagNameNS(NSA,'p')){let q='';for(const n of p.childNodes){if(n.localName=='r'||n.localName=='fld'){const tt=n.getElementsByTagNameNS(NSA,'t')[0];if(tt)q+=tt.textContent}else if(n.localName=='br')q+='\n'}q=q.trim();if(q)paras.push(q)}
+    if(paras.length)parts.push(paras.join('\n'))}
+   out.push(parts.join('\n'))}
+  return out}
+ async function pptxImport(files){let added=0,skipped=0,bad=0;
+  for(const f of files){try{const tx=await pptxTexts(f),ok=tx.filter(t=>t.trim());skipped+=tx.length-ok.length;
+    if(ok.length){insertSlides(ok.map(t=>({t,vid:'',img:'',vs:false})),f.name.replace(/\.pptx$/i,'').slice(0,60));added+=ok.length}}catch(e){bad++}}
+  alert((added?'Added '+added+' slide'+(added>1?'s':'')+' from PowerPoint.':'No slides were added.')+(skipped?'\n'+skipped+' slide'+(skipped>1?'s':'')+' had no text (skipped).':'')+(bad?'\n'+bad+' file'+(bad>1?'s':'')+' could not be read.':''))}
+ $('#ppb').onclick=()=>$('#ppf').click();$('#ppf').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)pptxImport(fs)};
+ // drag and drop images / videos anywhere on the Presenter window
+ // (always stop the browser from opening a dropped file, in every window)
+ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
+ if(!mode){let dc=0;const hint=document.createElement('div');hint.style.cssText='display:none;position:fixed;inset:0;z-index:9999;background:#2a6df455;border:4px dashed #6ea8ff;color:#fff;font:600 22px system-ui;align-items:center;justify-content:center;pointer-events:none;text-align:center';
+  hint.textContent='Drop images or videos here — one goes on this slide, several make new slides. PowerPoint files (.pptx) are imported as slides.';document.body.appendChild(hint);
+  const hasF=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+  addEventListener('dragenter',e=>{if(hasF(e)){dc++;hint.style.display='flex'}});
+  addEventListener('dragleave',e=>{if(hasF(e)&&--dc<=0){dc=0;hint.style.display='none'}});
+  addEventListener('drop',async e=>{dc=0;hint.style.display='none';const all=[...(e.dataTransfer?e.dataTransfer.files:[])],pp=all.filter(f=>/\.pptx$/i.test(f.name));if(pp.length)await pptxImport(pp);const fs=all.filter(f=>isVid(f)||isImg(f));if(!fs.length)return;
+   const items=[];let bad=0;
+   for(const f of fs){try{if(isVid(f)){const u=vidUrl(f);if(u)items.push({vid:u,img:''});else bad++}else items.push({img:await imgData(f),vid:''})}catch(x){bad++}}
+   if(items.length==1){snap();Object.assign(cur(),items[0],{vs:false});upd()}
+   else if(items.length>1)insertSlides(items.map(o=>({...o,t:'',vs:false})),'Dropped media');
+   if(bad)alert(bad+' file'+(bad>1?'s':'')+' could not be added (videos need the desktop app).')})}
+ $('#imf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=await imgData(f);snap();cur().img=u;cur().vid='';upd()};
  $('#bulkb').onclick=()=>{const p=$('#bulk').value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);if(!p.length)return;
   snap();S.slides.splice(S.i+1,0,...p.map(t=>({...cur(),t})));$('#bulk').value='';go(S.i+1)};
  $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='presentation.json';a.click()};
@@ -324,12 +314,11 @@ else{
  setInterval(tickOv,250);
 
  // ---- insert helpers, library (songs + saved decks), scripture
- const styleOf=s=>({bg:s.bg,c:s.c,fs:s.fs,al:s.al,va:s.va,ff:s.ff,sh:s.sh,img:s.img,vid:s.vid});
+ const styleOf=s=>({bg:s.bg,c:s.c,fs:s.fs,al:s.al,va:s.va,ff:s.ff,sh:s.sh,img:s.img,vid:s.vid,vs:s.vs});
  function insertSlides(arr,name){if(!arr.length)return;snap();arr=arr.map((o,k)=>({...def(),...styleOf(cur()),...o,sec:k==0?(name||o.sec||''):(o.sec||'')}));
   S.slides.splice(S.i+1,0,...arr);go(S.i+1)}
- let LIB={songs:{},decks:{}};try{const x=JSON.parse(ST.get('lib'));if(x&&x.songs&&x.decks)LIB=x}catch(e){}
- LIB.services=LIB.services||{};
- const saveLib=()=>{try{ST.set('lib',JSON.stringify(LIB));return true}catch(e){$('#lib_msg').textContent='⚠ Could not save the library (storage full).';return false}};
+ let LIB={songs:{},decks:{}};try{const x=JSON.parse(localStorage.lib);if(x&&x.songs&&x.decks)LIB=x}catch(e){}
+ const saveLib=()=>{try{localStorage.lib=JSON.stringify(LIB);return true}catch(e){$('#lib_msg').textContent='⚠ Could not save the library (storage full).';return false}};
  const libMsg=m=>$('#lib_msg').textContent=m;
  function fillLib(sel){const o=[...Object.keys(LIB.songs).sort().map(n=>['song:'+n,'♪ '+n]),...Object.keys(LIB.decks).sort().map(n=>['deck:'+n,'▤ '+n])];
   $('#lib_sel').innerHTML=o.length?o.map(([v,l])=>`<option value="${v.replace(/"/g,'&quot;')}">${l.replace(/[<&]/g,'')}</option>`).join(''):'<option value="">(nothing saved yet)</option>';if(sel)$('#lib_sel').value=sel}
@@ -340,89 +329,17 @@ else{
   const lpp=+sg.lpp||0,out=[];
   seq.forEach(sec=>{sec.l.join('\n').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).forEach(b=>{const ls=b.split('\n');
    if(!lpp)out.push({t:b});else for(let i=0;i<ls.length;i+=lpp)out.push({t:ls.slice(i,i+lpp).join('\n')})})});
-  const cr=(sg.ft||'').trim();if(cr&&out.length){const full=(cr+(PF.ccli?' · CCLI Licence #'+PF.ccli:'')).slice(0,200),m=sg.ftm||'first';out.forEach((o,i)=>{if(m=='all'||(m=='first'&&i==0)||(m=='last'&&i==out.length-1))o.ft=full})}
   return out}
- $('#lib_save').onclick=()=>{let noImg=false;const n=$('#lib_name').value.trim().slice(0,60);if(!n)return libMsg('Give it a name first.');
-  if($('#lib_kind').value=='deck'){
-   // keep image backgrounds if they fit in storage; otherwise save the deck without them
-   const prev=LIB.decks[n];LIB.decks[n]=S.slides.map(s=>({...s}));
-   try{ST.set('lib',JSON.stringify(LIB))}catch(e){LIB.decks[n]=S.slides.map(s=>({...s,img:''}));if(S.slides.some(s=>s.img))noImg=true}}
-  else{if(!$('#lib_text').value.trim())return libMsg('Paste the lyrics first.');LIB.songs[n]={text:$('#lib_text').value,order:$('#lib_order').value,lpp:+$('#lib_lpp').value,ft:$('#lib_ft').value.trim().slice(0,200),ftm:$('#lib_ftm').value}}
-  if(saveLib()){fillLib(($('#lib_kind').value=='deck'?'deck:':'song:')+n);libMsg('Saved “'+n+'”.'+(noImg?' Storage is nearly full, so image backgrounds were left out of this deck.':''))}};
+ $('#lib_save').onclick=()=>{const n=$('#lib_name').value.trim().slice(0,60);if(!n)return libMsg('Give it a name first.');
+  if($('#lib_kind').value=='deck'){LIB.decks[n]=S.slides.map(s=>({...s,img:''}))}
+  else{if(!$('#lib_text').value.trim())return libMsg('Paste the lyrics first.');LIB.songs[n]={text:$('#lib_text').value,order:$('#lib_order').value,lpp:+$('#lib_lpp').value,ccli:$('#lib_ccli').value.replace(/\D/g,'').slice(0,12)}}
+  if(saveLib()){fillLib(($('#lib_kind').value=='deck'?'deck:':'song:')+n);libMsg('Saved “'+n+'”.')}};
  $('#lib_ins').onclick=()=>{const v=$('#lib_sel').value;if(!v)return;const[k,...r]=v.split(':'),n=r.join(':');
-  if(k=='song'&&LIB.songs[n]){const a=songSlides(LIB.songs[n]);if(!a.length)return libMsg('That song has no lyrics.');insertSlides(a,n);libMsg('Inserted '+a.length+' slides.')}
+  if(k=='song'&&LIB.songs[n]){const a=songSlides(LIB.songs[n]);if(!a.length)return libMsg('That song has no lyrics.');insertSlides(a.map(o=>({...o,song:n})),n);libMsg('Inserted '+a.length+' slides.')}
   else if(k=='deck'&&LIB.decks[n]){const t=sane({slides:LIB.decks[n]},true);if(!t)return libMsg('That saved deck is damaged.');insertSlides(t.slides.map(s=>({...s})),n);libMsg('Inserted '+t.slides.length+' slides.')}};
- $('#lib_edit').onclick=()=>{const v=$('#lib_sel').value,n=v.slice(5);if(v.startsWith('song:')&&LIB.songs[n]){const s=LIB.songs[n];$('#lib_name').value=n;$('#lib_kind').value='song';$('#lib_text').value=s.text;$('#lib_order').value=s.order||'';$('#lib_lpp').value=s.lpp||0;$('#lib_ft').value=s.ft||'';$('#lib_ftm').value=s.ftm||'first'}else libMsg('Only songs can be edited here.')};
+ $('#lib_edit').onclick=()=>{const v=$('#lib_sel').value,n=v.slice(5);if(v.startsWith('song:')&&LIB.songs[n]){const s=LIB.songs[n];$('#lib_name').value=n;$('#lib_kind').value='song';$('#lib_text').value=s.text;$('#lib_order').value=s.order||'';$('#lib_lpp').value=s.lpp||0;$('#lib_ccli').value=s.ccli||''}else libMsg('Only songs can be edited here.')};
  $('#lib_del').onclick=()=>{const v=$('#lib_sel').value,k=v.split(':')[0],n=v.slice(k.length+1);if(!v||!confirm('Delete “'+n+'” from the library?'))return;delete(k=='song'?LIB.songs:LIB.decks)[n];saveLib();fillLib()};
  fillLib();
- // background library
- if($('#bgcard')){if(!(window.native&&native.bgList))$('#bgcard').hidden=true;else{
-  let SEL='',ITEMS=[];const bm=t=>$('#bgm').textContent=t;
-  const draw=()=>{const g=$('#bgg');g.innerHTML='';
-   if(!ITEMS.length){g.textContent='Nothing saved yet. Add pictures or a video, then click one to use it.';return}
-   ITEMS.forEach(it=>{const d=document.createElement('div');d.title=it.name;d.style.cssText='width:112px;cursor:pointer;border:2px solid '+(it.id==SEL?'#4da3ff':'transparent')+';border-radius:6px;overflow:hidden;position:relative;background:#000';
-    const im=document.createElement('img');im.src=it.thumb;im.style.cssText='display:block;width:100%;aspect-ratio:16/9;object-fit:cover';d.appendChild(im);
-    if(it.kind=='vid'){const b=document.createElement('span');b.textContent='🎞';b.style.cssText='position:absolute;right:3px;top:2px;font-size:13px';d.appendChild(b)}
-    d.onclick=()=>{SEL=it.id;draw()};d.ondblclick=()=>use(false);g.appendChild(d)})};
-  const load=async()=>{try{ITEMS=await native.bgList()}catch(e){ITEMS=[]}draw()};
-  const thumbOf=(el,w,h)=>{const c=document.createElement('canvas');c.width=240;c.height=135;const x=c.getContext('2d'),k=Math.max(240/w,135/h);x.drawImage(el,(240-w*k)/2,(135-h*k)/2,w*k,h*k);return c.toDataURL('image/jpeg',.8)};
-  $('#bga').onclick=()=>$('#bgaf').click();$('#bgv').onclick=()=>$('#bgvf').click();
-  $('#bgaf').onchange=async e=>{const fs=[...e.target.files].slice(0,40);e.target.value='';let n=0,bad=0;
-   for(const f of fs){bm('Adding '+(n+bad+1)+' of '+fs.length+'…');
-    try{const bmp=await createImageBitmap(f),k=Math.min(1,1920/bmp.width),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-     const r=await native.bgSave({name:f.name.replace(/\.[^.]+$/,''),kind:'img',data:c.toDataURL('image/jpeg',.88),thumb:thumbOf(bmp,bmp.width,bmp.height)});r&&r.ok?n++:bad++}catch(x){bad++}}
-   bm(n?'Added '+n+' picture'+(n>1?'s':'')+(bad?' ('+bad+' could not be read)':'')+'.':'Could not read those pictures.');load()};
-  $('#bgvf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let p='';try{p=native.pathFor(f)}catch(x){}
-   if(!p)return bm('Could not find that video file on disk.');bm('Copying video…');
-   const r0=await native.importMedia(p);if(r0&&r0.ok)p=r0.path;   // keep a copy inside the app so it cannot go missing
-   const v=document.createElement('video');v.muted=true;v.preload='auto';v.src='pmedia://v/'+encodeURIComponent(p);
-   const th=await new Promise(res=>{const t=setTimeout(()=>res(null),8000);v.onloadeddata=()=>{try{v.currentTime=Math.min(1,(v.duration||2)/2)}catch(x){}};v.onseeked=()=>{clearTimeout(t);try{res(thumbOf(v,v.videoWidth,v.videoHeight))}catch(x){res(null)}};v.onerror=()=>{clearTimeout(t);res(null)}});
-   if(!th)return bm('Could not read that video.');
-   const r=await native.bgSave({name:f.name.replace(/\.[^.]+$/,''),kind:'vid',path:p,thumb:th});bm(r&&r.ok?'Added the video.':'Could not save the video.');load()};
-  const use=async all=>{const it=ITEMS.find(x=>x.id==SEL);if(!it)return bm('Click a picture or video first.');
-   const d=await native.bgGet(SEL);if(!d)return bm('That item could not be loaded.');
-   if(d.kind=='vid'&&!d.exists)return bm('That video file is missing from this computer.');
-   snap();const set=s=>{if(d.kind=='vid'){s.vid='pmedia://v/'+encodeURIComponent(d.path);s.img=''}else{s.img=d.data;s.vid=''}};
-   if(all){if(!confirm('Use this background on all '+S.slides.length+' slides?'))return;S.slides.forEach(set)}else set(cur());upd();bm('Applied.')};
-  $('#bgs').onclick=()=>use(false);$('#bgall').onclick=()=>use(true);
-  $('#bgd').onclick=async()=>{if(!SEL||!confirm('Delete this background from the library? (Slides already using it keep it.)'))return;await native.bgDel(SEL);SEL='';bm('Deleted.');load()};
-  load()}}
- // message to the speaker (Stage view)
- {const setMsg=t=>{t=String(t||'').trim().slice(0,140);S.sm=t?{on:true,t}:{on:false,t:''};$('#sm1').value=t;upd()};
-  $('#smb').onclick=()=>{const t=$('#sm1').value.trim();if(!t)return;setMsg(t)};$('#smx').onclick=()=>{$('#sm1').value='';setMsg('')};
-  $('#sm1').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('#smb').click()}};
-  ['Wrap up please','5 minutes left','Slow down','Speak up','Welcome the visitors'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>setMsg(t);$('#smq').appendChild(b)});
-  window.__setMsg=setMsg}
- // import slide text from PowerPoint / ProPresenter files (desktop app)
- if($('#impx')){if(!(window.native&&native.importFile))$('#impx').hidden=true;
-  $('#impx').onclick=async()=>{const r=await native.importFile();if(!r||r.canceled)return;
-   if(!r.ok)return alert(r.error||'Could not import that file.');
-   if(!confirm('Insert '+r.slides.length+' slide'+(r.slides.length>1?'s':'')+' from “'+r.name+'” after the current slide?\n\n(Only the words are imported, not pictures or styling. You can restyle them with Apply to all.)'))return;
-   insertSlides(r.slides.map(o=>({t:o.t})),r.name)}}
- // services: an ordered list of library songs/decks saved under one name
- {let W=[];const lab=v=>{const k=v.split(':')[0],n=v.slice(k.length+1),ok=k=='song'?LIB.songs[n]:LIB.decks[n];return(k=='song'?'♪ ':'▤ ')+n+(ok?'':'  (missing from library)')};
-  const sm=m=>$('#sv_msg').textContent=m;
-  const fillSv=sel=>{const s=$('#sv_sel');s.innerHTML='';Object.keys(LIB.services).sort().forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='☰ '+n+' ('+LIB.services[n].length+')';s.appendChild(o)});if(sel&&LIB.services[sel])s.value=sel};
-  const draw=()=>{const L=$('#sv_list');L.innerHTML='';
-   W.forEach((v,i)=>{const d=document.createElement('div');d.style.cssText='display:flex;gap:4px;align-items:center;padding:2px 0';
-    const t=document.createElement('span');t.style.flex='1';t.textContent=(i+1)+'. '+lab(v);d.appendChild(t);
-    [['▲',-1],['▼',1],['✕',0]].forEach(([c,dir])=>{const b=document.createElement('button');b.textContent=c;b.style.flex='none';
-     b.onclick=()=>{if(!dir)W.splice(i,1);else{const k=i+dir;if(k<0||k>=W.length)return;[W[i],W[k]]=[W[k],W[i]]}draw()};d.appendChild(b)});L.appendChild(d)});
-   if(!W.length)L.textContent='Choose a song or deck in the library list above, then press “Add chosen item”.'};
-  $('#sv_add').onclick=()=>{const v=$('#lib_sel').value;if(!v)return sm('Choose a song or deck in the library list first.');if(W.length>=60)return sm('That is plenty for one service.');W.push(v);sm('');draw()};
-  $('#sv_save').onclick=()=>{const n=$('#sv_name').value.trim().slice(0,60);if(!n)return sm('Give the service a name first.');if(!W.length)return sm('Add at least one item first.');
-   LIB.services[n]=W.slice();if(saveLib()){fillSv(n);sm('Saved “'+n+'” ('+W.length+' items).')}};
-  $('#sv_edit').onclick=()=>{const n=$('#sv_sel').value;if(!n||!LIB.services[n])return;$('#sv_name').value=n;W=LIB.services[n].slice();draw();sm('Editing “'+n+'”. Change it, then press Save service.')};
-  $('#sv_del').onclick=()=>{const n=$('#sv_sel').value;if(!n||!confirm('Delete the service “'+n+'”? (The songs and decks stay in the library.)'))return;delete LIB.services[n];saveLib();fillSv();sm('Deleted.')};
-  $('#sv_ins').onclick=()=>{const n=$('#sv_sel').value,it=n&&LIB.services[n];if(!it)return sm('Choose a saved service first.');
-   const all=[];let skipped=0;
-   it.forEach(v=>{const k=v.split(':')[0],nm=v.slice(k.length+1);let a=[];
-    if(k=='song'&&LIB.songs[nm])a=songSlides(LIB.songs[nm]);
-    else if(k=='deck'&&LIB.decks[nm]){const t=sane({slides:LIB.decks[nm]},true);a=t?t.slides.map(s=>({...s})):[]}
-    if(!a.length){skipped++;return}a.forEach((o,q)=>all.push({...o,sec:q==0?nm:(o.sec||'')}))});
-   if(!all.length)return sm('Nothing to insert (the items are missing or empty).');
-   insertSlides(all);sm('Inserted '+all.length+' slides from “'+n+'”.'+(skipped?' '+skipped+' item'+(skipped>1?'s were':' was')+' missing or empty and skipped.':''))};
-  fillSv();draw()}
  // scripture (KJV + WEB, bundled kjv.js / web.js loaded on first use)
  const TRF={KJV:'kjv.js',WEB:'web.js'},BIB=()=>window[$('#scr_tr').value];
  const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -454,10 +371,45 @@ else{
   if(!f||f.i>12){const ss=txt.split(/(?<=[.!?”"])\s+/).filter(Boolean);return ss.map(s=>[null,s])}
   const st=[];let p=0;while(f){st.push([n,f.i,f.len]);p=f.i+f.len;n++;f=find(n,p)}
   return st.map(([k,i,len],j)=>[k,txt.slice(i+len,j+1<st.length?st[j+1][1]:undefined).trim()])}
- $('#pv_tr').value=ST.get('pvtr')||'NIV';
+ // ---- song log: records when a song from the library is started, for CCLI reporting
+ let SLOG=[];try{SLOG=JSON.parse(localStorage.songlog)||[];if(!Array.isArray(SLOG))SLOG=[]}catch(e){}
+ const slSave=()=>{try{localStorage.songlog=JSON.stringify(SLOG.slice(-3000))}catch(e){}};
+ function slShow(){const m=$('#sl_msg');if(!m)return;const by={};SLOG.forEach(x=>by[x.song]=(by[x.song]||0)+1);
+  const last=SLOG.slice(-3).reverse().map(x=>x.song).join(', ');
+  m.textContent=SLOG.length?SLOG.length+' use'+(SLOG.length>1?'s':'')+' of '+Object.keys(by).length+' song'+(Object.keys(by).length>1?'s':'')+' logged. Latest: '+last+'.':'Nothing logged yet. Songs are logged when you move onto a slide inserted from the song library.'}
+ let slPrev=!mode&&cur()?cur().song:'';
+ window.__trk=()=>{if(mode)return;const c=cur(),sg=c&&c.song||'';if(sg&&sg!==slPrev&&!S.black){const now=Date.now(),dup=SLOG.slice(-8).some(x=>x.song==sg&&now-x.t<15*60000);
+   if(!dup){const e=LIB.songs[sg];SLOG.push({t:now,song:sg,ccli:(e&&e.ccli)||''});slSave();slShow()}}slPrev=sg};
+ if(!mode){slShow();$('#sl_clear').onclick=()=>{if(SLOG.length&&confirm('Clear the whole song log? Download the CSV first if you still need it.')){SLOG=[];slSave();slShow()}};
+  $('#sl_csv').onclick=()=>{if(!SLOG.length)return alert('Nothing logged yet.');const q=v=>'"'+String(v).replace(/"/g,'""')+'"',z=n=>String(n).padStart(2,'0');
+   const rows=['Date,Time,Song,CCLI song number'].concat(SLOG.map(x=>{const d=new Date(x.t);return[d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()),z(d.getHours())+':'+z(d.getMinutes()),q(x.song),q(x.ccli)].join(',')}));
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}));a.download='song-log.csv';a.click()}}
+ // ---- backups (slides + saved styles + library); desktop app writes to Documents/Presenter Backups
+ const bkText=()=>JSON.stringify({format:'presenter-backup',v:1,pres:{...S,black:false,tm:{on:false,end:0,label:''},lt:{on:false,l1:'',l2:''}},tpls:TPLU,lib:LIB,songlog:SLOG,pvtr:localStorage.pvtr||''});
+ const bkName=n=>{const m=/^presenter-(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)-(\d\d)(?:-([a-z]+))?\.json$/.exec(n);return m?m[3]+'/'+m[2]+'/'+m[1]+'  '+m[4]+':'+m[5]+':'+m[6]+(m[7]=='before'?'  (before a restore)':m[7]=='manual'?'  (manual)':''):n};
+ const bkMsg=t=>{$('#bk_msg').textContent=t};
+ async function bkList(){const sel=$('#bk_list');if(!window.native||!native.backupList){sel.style.display=$('#bk_rest').style.display=$('#bk_open').style.display='none';return}
+  const l=await native.backupList();sel.innerHTML=l.length?l.map(n=>'<option value="'+n+'">'+bkName(n)+'</option>').join(''):'<option value="">No backups yet</option>'}
+ async function bkRun(tag){if(!window.native||!native.backupWrite){if(tag=='manual'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkText()],{type:'application/json'}));a.download='presenter-backup.json';a.click()}return}
+  try{const r=await native.backupWrite(bkText(),tag);if(r&&r.ok){if(tag=='manual'||!r.same)bkMsg('Last backup '+new Date().toLocaleTimeString()+(r.same?' (nothing changed)':'')+' — saved in Documents/Presenter Backups');bkList()}
+   else bkMsg('⚠ Backup failed: '+((r&&r.error)||'unknown error'))}catch(e){bkMsg('⚠ Backup failed: '+e.message)}}
+ function bkApply(text){if(typeof L!='undefined'&&L)return alert('Stop the stream before restoring a backup.');
+  let o;try{o=JSON.parse(text)}catch(e){}
+  const bundle=o&&o.format=='presenter-backup';const n=sane(bundle?o.pres:o,true);
+  if(!n)return alert('That file is not a valid Presenter backup, so nothing was changed.');
+  if(!confirm('Replace ALL current slides, saved styles and library with this backup?'+(window.native&&native.backupWrite?' (A backup of what you have now is saved first.)':'')))return;
+  (async()=>{if(window.native&&native.backupWrite)await native.backupWrite(bkText(),'before');
+   S=n;save();if(bundle){try{if(o.tpls&&typeof o.tpls=='object')localStorage.tpls=JSON.stringify(o.tpls);if(o.lib&&o.lib.songs&&o.lib.decks)localStorage.lib=JSON.stringify(o.lib);if(Array.isArray(o.songlog))localStorage.songlog=JSON.stringify(o.songlog.filter(x=>x&&typeof x.song=='string'&&typeof x.t=='number').slice(-3000));if(typeof o.pvtr=='string')localStorage.pvtr=o.pvtr.slice(0,12)}catch(e){}}
+   location.reload()})()}
+ if(!mode){$('#bk_now').onclick=()=>bkRun('manual');$('#bk_open').onclick=()=>native.backupOpen();
+  $('#bk_rest').onclick=async()=>{const n=$('#bk_list').value;if(!n)return;const t=await native.backupRead(n);if(!t)return alert('Could not read that backup.');bkApply(t)};
+  $('#bk_file').onclick=()=>$('#bk_f').click();$('#bk_f').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)bkApply(await f.text())};
+  bkList();setTimeout(()=>{if(!L)bkRun('auto')},30000);setInterval(()=>{if(!L)bkRun('auto')},300000);
+  addEventListener('beforeunload',()=>{if(window.native&&native.backupWrite)native.backupWrite(bkText(),'auto')})}
+ $('#pv_tr').value=localStorage.pvtr||'NIV';
  $('#pv_add').onclick=()=>{const m=$('#pv_msg'),txt=$('#pv_text').value.trim(),ref=$('#pv_ref').value.trim(),tr=($('#pv_tr').value.trim()||'NIV').slice(0,12);
   if(!txt)return m.textContent='Paste some verses first.';if(!ref)return m.textContent='Type the reference (e.g. John 3:16-18) so it can be shown on the slide.';
-  try{ST.set('pvtr',tr)}catch(e){}
+  try{localStorage.pvtr=tr}catch(e){}
   const r=/^(.*?\d+)\s*[:.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*$/.exec(ref),base=r?r[1].trim():ref,start=r?+r[2]:null;
   const vs=splitVerses(txt,start),n=+$('#pv_n').value,groups=[];let g=[];
   vs.forEach(v=>{if(n>0){g.push(v);if(g.length>=n){groups.push(g);g=[]}}else{const len=g.reduce((x,y)=>x+y[1].length,0);if(g.length&&len+v[1].length>230){groups.push(g);g=[]}g.push(v)}});if(g.length)groups.push(g);
@@ -467,64 +419,15 @@ else{
   insertSlides(a,base+(a.length==1&&r&&!r[3]?':'+r[2]:''));m.textContent='Added '+a.length+' slide'+(a.length>1?'s':'')+'. Check the wording against your Bible before using it.'};
 
  // missing-video check: video backgrounds are stored as file paths, so warn if a file has moved or gone
- let relTried='';
- async function chkVids(force){const w=$('#vwarn');if(!w||!window.native||!native.missingFiles)return;
-  const dec=s=>{try{return decodeURIComponent(s.vid.slice('pmedia://v/'.length))}catch(e){return''}};
-  const paths=[...new Set(S.slides.filter(s=>s.vid).map(dec).filter(Boolean))];
+ async function chkVids(){const w=$('#vwarn');if(!w||!window.native||!native.missingFiles)return;
+  const paths=[...new Set(S.slides.filter(s=>s.vid).map(s=>{try{return decodeURIComponent(s.vid.slice('pmedia://v/'.length))}catch(e){return''}}).filter(Boolean))];
   let miss=[];try{miss=paths.length?await native.missingFiles(paths):[]}catch(e){}
-  let note='';
-  // try to find moved videos by name (once per set of missing files, or when the warning is clicked)
-  const key=miss.slice().sort().join('|');
-  if(miss.length&&native.relinkFiles&&(force===true||key!==relTried)){relTried=key;
-   try{const dirs=[...new Set(paths.filter(p=>!miss.includes(p)).map(p=>p.replace(/[\\/][^\\/]*$/,'')))];
-    const map=await native.relinkFiles(miss,dirs);const n=Object.keys(map||{}).length;
-    if(n){snap();S.slides.forEach(s=>{if(!s.vid)return;const np=map[dec(s)];if(np)s.vid='pmedia://v/'+encodeURIComponent(np)});upd();
-     miss=miss.filter(p=>!map[p]);note='Relinked '+n+' moved video'+(n>1?'s':'')+'. '}}catch(e){}}
-  w.textContent=note+(miss.length?'⚠ '+miss.length+' video file'+(miss.length>1?'s':'')+' missing: '+miss.slice(0,3).map(p=>p.split(/[\\/]/).pop()).join(', ')+(miss.length>3?'…':'')+' — pick them again with Video…':'')}
- w_=$('#vwarn');if(w_)w_.onclick=()=>chkVids(true);addEventListener('focus',()=>chkVids());setInterval(()=>chkVids(),20000);setTimeout(()=>chkVids(),1500);
- // tabs: Edit / Library / Live
- {const tb=[...document.querySelectorAll('#tabs button')],show=n=>{tb.forEach(b=>b.classList.toggle('on',b.dataset.tab==n));document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!='tab-'+n)};
-  tb.forEach(b=>b.onclick=()=>show(b.dataset.tab));show('edit')}
- // find a slide by its text
- {const fd=$('#find'),fn=$('#findn');
-  const hits=()=>{const q=fd.value.trim().toLowerCase();return q?S.slides.map((s,i)=>(s.t||'').toLowerCase().includes(q)||(s.sec||'').toLowerCase().includes(q)?i:-1).filter(i=>i>=0):[]};
-  const jump=(dir,fromCur)=>{const q=fd.value.trim();if(!q){fn.textContent='';return}const h=hits();
-   if(!h.length){fn.textContent='no match';return}
-   let t;if(dir>0)t=h.find(i=>fromCur?i>=S.i:i>S.i);else t=[...h].reverse().find(i=>i<S.i);
-   if(t===undefined)t=dir>0?h[0]:h[h.length-1];
-   go(t);fn.textContent=(h.indexOf(t)+1)+' of '+h.length};
-  fd.oninput=()=>jump(1,true);
-  fd.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();jump(e.shiftKey?-1:1,false)}else if(e.key=='Escape'){fd.value='';fn.textContent='';fd.blur()}};
-  addEventListener('keydown',e=>{if(!mode&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='f'){e.preventDefault();fd.focus();fd.select()}})}
- // automatic backups (desktop app): a dated copy of slides, library and templates every few minutes when something changed
- if(window.native&&native.backupSave){
-  $('#bkrow').hidden=false;
-  const bk=async()=>{if(mode)return;try{save()}catch(e){}
-   const d={pres:ST.get('pres'),lib:ST.get('lib'),tpls:ST.get('tpls'),pvtr:ST.get('pvtr'),prefs:ST.get('prefs')};
-   const r=await native.backupSave(d);$('#bkm').textContent=r&&r.ok?(r.same?'':'Backed up '+new Date().toLocaleTimeString()):'⚠ Backup failed'+(r&&r.error?': '+r.error:'')};
-  setTimeout(bk,8000);setInterval(bk,180000);addEventListener('visibilitychange',()=>{if(document.hidden)bk()});
-  $('#bko').onclick=()=>native.backupOpen();
-  $('#bkr').onclick=()=>$('#bkf').click();
-  const doRestore=async x=>{let ok=false;try{ok=x&&x.app=='Presenter'&&typeof x.pres=='string'&&sane(JSON.parse(x.pres),true)}catch(err){}
-   if(!ok)return alert('That is not a Presenter backup file, so nothing was changed.');
-   if(!confirm('Replace your current slides, library and templates with this backup? (Your current ones are backed up first.)'))return;
-   await bk();
-   window.__noSave=true; // otherwise the page would save its current slides over the restored ones as it reloads
-   for(const k of ['pres','lib','tpls','pvtr','prefs']){if(typeof x[k]=='string')ST.set(k,x[k])}
-   ST.flush();location.reload()};
-  $('#bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let x=null;try{x=JSON.parse(await f.text())}catch(err){}doRestore(x)};
-  $('#bkl').onclick=async()=>{const L=await native.backupList(),s=$('#bks');s.innerHTML='';
-   if(!L.length){$('#bkm').textContent='No automatic backups yet.';return}
-   const fmt=t=>{const d=new Date(t),today=new Date().toDateString()==d.toDateString();return(today?'Today ':d.toLocaleDateString()+' ')+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
-   L.forEach((b,i)=>{const o=document.createElement('option');o.value=b.name;o.textContent=fmt(b.time)+'  ('+(b.size<1e5?Math.max(1,Math.round(b.size/1e3))+' KB':(b.size/1e6).toFixed(1)+' MB')+')'+(i==0?'  — newest':'');s.appendChild(o)});
-   $('#bklrow').hidden=false};
-  $('#bkcx').onclick=()=>{$('#bklrow').hidden=true};
-  $('#bkgo').onclick=async()=>{const n=$('#bks').value;if(!n)return;const t=await native.backupRead(n);let x=null;try{x=JSON.parse(t)}catch(err){}
-   $('#bklrow').hidden=true;doRestore(x)}}
+  w.textContent=miss.length?'⚠ '+miss.length+' video file'+(miss.length>1?'s':'')+' missing: '+miss.slice(0,3).map(p=>p.split(/[\\/]/).pop()).join(', ')+(miss.length>3?'…':'')+' — pick them again with Video…':''}
+ w_=$('#vwarn');if(w_)w_.onclick=chkVids;addEventListener('focus',chkVids);setInterval(chkVids,20000);setTimeout(chkVids,1500);
  // phone / tablet remote (desktop app)
  let rmOn=false;
  rmPush=()=>{if(rmOn&&window.native)native.remoteState({i:S.i,total:S.slides.length,black:!!S.black,slides:S.slides.map(s=>({t:s.t,sec:s.sec}))})};
- if(window.native&&native.onRemote)native.onRemote(c=>{if(c.cmd=='next')go(S.i+1);else if(c.cmd=='prev')go(S.i-1);else if(c.cmd=='black')key('b');else if(c.cmd=='go'&&Number.isInteger(c.i))go(c.i);else if(c.cmd=='msg'&&window.__setMsg)window.__setMsg(c.t)});
+ if(window.native&&native.onRemote)native.onRemote(c=>{if(c.cmd=='next')go(S.i+1);else if(c.cmd=='prev')go(S.i-1);else if(c.cmd=='black')key('b');else if(c.cmd=='go'&&Number.isInteger(c.i))go(c.i)});
  const showQr=async urls=>{const q=$('#rm_qr');q.innerHTML='';
   try{if(!window.qrcode)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
    const url=urls.find(x=>/^http:\/\/(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))\./.test(x))||urls[0],c=qrcode(0,'M');c.addData(url);c.make();
@@ -546,11 +449,7 @@ else{
   const dv=await navigator.mediaDevices.enumerateDevices();
   fillSel('#scr',scr.length?scr.map((s,i)=>[i,`${s.label||'Screen '+(i+1)} ${s.width}×${s.height}`]):[['','Default window']]);
   fillSel('#mic',dv.filter(d=>d.kind=='audioinput').map(d=>[d.deviceId,d.label||'Input']));
-  {const ai=dv.filter(d=>d.kind=='audioinput'),cur2=$('#mic2').value;fillSel('#mic2',[['','None'],...ai.map(d=>[d.deviceId,d.label||'Input'])]);try{$('#mic2').value=cur2}catch(e){}
-   // a camera or capture card often has its own sound input; point it out
-   const cams=dv.filter(d=>d.kind=='videoinput'),cam=cams.find(d=>d.deviceId==$('#cam').value)||cams[0],pair=cam&&cam.groupId&&ai.find(d=>d.groupId==cam.groupId);
-   $('#mic2h').textContent=pair?'“'+(cam.label||'The camera')+'” seems to have its own sound input: “'+(pair.label||'Input')+'”. Pick it as the second input to put the camera’s sound on the stream.':''}
-  fillSel('#spk',dv.filter(d=>d.kind=='audiooutput').map(d=>[d.deviceId,d.label||'Output']));refreshCams()};
+  fillSel('#spk',dv.filter(d=>d.kind=='audiooutput').map(d=>[d.deviceId,d.label||'Output']))};
  function openWin(k){let f='popup,width=1280,height=720';const s=scr[$('#scr').value];
   if(s)f=`popup,left=${s.availLeft},top=${s.availTop},width=${s.availWidth},height=${s.availHeight}`;
   const w=open(location.href.split('#')[0]+'#'+k,k,f);if(w)wins.push(w)}
@@ -568,8 +467,13 @@ else{
  // CANVAS-START
  function cover(el,iw,ih){const k=Math.max(1280/iw,720/ih),w=iw*k,h=ih*k;g.drawImage(el,(1280-w)/2,(720-h)/2,w,h)}
  function drawImg(src){let im=imgs[src];if(!im){im=imgs[src]=new Image();im.src=src}if(im.complete&&im.naturalWidth)cover(im,im.naturalWidth,im.naturalHeight)}
- const vids={};
- function drawVid(src){let v=vids[src];if(!v){v=vids[src]=document.createElement('video');v.crossOrigin='anonymous';v.muted=true;v.loop=true;v.playsInline=true;v.src=src}
+ let vids={};
+ // video sound in the stream: each video feeds the stream mix through its own gain, opened only for the current slide when it has Video sound on
+ function vidSound(src,v,on){if(!L)return;L.vg=L.vg||{};
+  if(!L.vg[src]){try{const g=L.ac.createGain();L.ac.createMediaElementSource(v).connect(g);g.connect(L.mix);L.vg[src]=g;v.muted=false}catch(e){return}}
+  for(const k in L.vg)L.vg[k].gain.value=(on&&k==src)?1:0}
+ function drawVid(src,snd){let v=vids[src];if(!v){v=vids[src]=document.createElement('video');v.crossOrigin='anonymous';v.muted=true;v.loop=true;v.playsInline=true;v.src=src}
+  if(L)vidSound(src,v,!!snd);
   if(v.paused)v.play().catch(()=>{});if(v.readyState>=2&&v.videoWidth)cover(v,v.videoWidth,v.videoHeight)}
  const hx=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return[0,0,0];const n=parseInt(m[1],16);return[n>>16,n>>8&255,n&255]};
  const lerpc=(a,b,e)=>{const A=hx(a),B=hx(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*e)).join(',')+')'};
@@ -582,7 +486,7 @@ else{
  const trkC=mkTrack();
  function drawRoll(s,T){const a=(T.a!=null&&S.slides[T.a])?T.a:null,p=a!=null?S.slides[a]:s;
   g.globalAlpha=1;g.fillStyle=lerpc(p.bg,s.bg,T.e);g.fillRect(0,0,1280,720);
-  const bs=T.e<.5?p:s;if(bs.vid)drawVid(bs.vid);else if(bs.img)drawImg(bs.img);
+  const bs=T.e<.5?p:s;if(bs.vid)drawVid(bs.vid,bs.vs);else if(bs.img)drawImg(bs.img);
   rollPlan(S.i,a).forEach(it=>{const d=S.slides[it.i],b=binfo(d),st=bst(it,b.hf,T.e);
    g.save();g.globalAlpha=st.o;g.translate(640,st.y*720);g.scale(st.k,st.k);lines(b,d,0,-(b.ls.length-1)/2*b.px*1.2);g.restore()})}
  function drawOv(){if(S.black)return;const lt=S.lt||{},tm=S.tm||{};
@@ -598,135 +502,58 @@ else{
  // CANVAS-END
  let fdI=null,fdT=0,fdP=null;
  function fadeStep(s,now){if(fdI===null)fdI=S.i;if(S.fade&&S.i!==fdI){fdT=now;fdP=S.slides[fdI]?S.slides[fdI].bg:s.bg}fdI=S.i;return S.fade?Math.min(1,(now-fdT)/350):1}
- function drawSlides(noOv){const s=cur(),now=performance.now(),T=trkC.step(S.i,now),fe=fadeStep(s,now);
-  if(S.roll&&!S.black){drawRoll(s,T);return noOv||drawOv()}
+ function draw(){const s=cur(),now=performance.now(),T=trkC.step(S.i,now),fe=fadeStep(s,now);
+  if(S.roll&&!S.black){drawRoll(s,T);return drawOv()}
   g.fillStyle=S.black?'#000':(fe<1&&fdP?lerpc(fdP,s.bg,fe):s.bg);g.fillRect(0,0,1280,720);if(S.black)return;
-  if(s.vid)drawVid(s.vid);else if(s.img)drawImg(s.img);
+  if(s.vid)drawVid(s.vid,s.vs);else if(s.img)drawImg(s.img);
   const b=binfo(s),h=b.px*1.2,n=b.ls.length;
   const y0=s.va=='top'?51.2+h/2:s.va=='bottom'?720-51.2-n*h+h/2:360-(n-1)/2*h;
-  g.globalAlpha=fe;lines(b,s,640,y0);g.globalAlpha=1;ftr(s);if(!noOv)drawOv()}
- function ftr(s){if(!s.ft||S.black)return;g.save();g.font='400 24px system-ui,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillStyle='rgba(255,255,255,.88)';g.shadowColor='#000c';g.shadowBlur=6;g.shadowOffsetY=2;g.fillText(s.ft,640,710,1170);g.restore()}
- // ---- stream source: slides, camera, or one inside the other (the projector Output view always shows the slides)
- let SRC='slides',camS=null;const camEl=document.createElement('video');camEl.muted=true;camEl.playsInline=true;
- const camReady=()=>camEl.readyState>=2&&camEl.videoWidth>0;
- function coverIn(el,iw,ih,x,y,w,h){const k=Math.max(w/iw,h/ih),dw=iw*k,dh=ih*k;g.drawImage(el,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
- function pipBox(){const w={S:320,M:427,L:560}[$('#pips').value]||427,h=w*9/16,m=24,c=$('#pipc').value||'br';
-  return{x:c[1]=='l'?m:1280-m-w,y:c[0]=='t'?m:720-m-h,w,h}}
- function pipFrame(b){g.save();g.strokeStyle='#fff';g.lineWidth=3;g.shadowColor='#0009';g.shadowBlur=10;g.strokeRect(b.x,b.y,b.w,b.h);g.restore()}
- // when "Fade" is ticked, switching the stream source dissolves from the old picture to the new one
- const xf=document.createElement('canvas');xf.width=1280;xf.height=720;const xg=xf.getContext('2d');let xfT=0;
- function draw(){drawCore();if(xfT){const a=1-(performance.now()-xfT)/500;if(a<=0)xfT=0;else{g.save();g.globalAlpha=a;g.drawImage(xf,0,0);g.restore()}}}
- function drawCore(){
-  if(SRC=='slides'||!camS)return drawSlides();
-  if(SRC=='cam'){g.fillStyle='#000';g.fillRect(0,0,1280,720);if(camReady())cover(camEl,camEl.videoWidth,camEl.videoHeight);return drawOv()}
-  const b=pipBox();
-  if(SRC=='camslide'){g.fillStyle='#000';g.fillRect(0,0,1280,720);if(camReady())cover(camEl,camEl.videoWidth,camEl.videoHeight);
-   g.save();g.translate(b.x,b.y);g.scale(b.w/1280,b.w/1280);g.beginPath();g.rect(0,0,1280,720);g.clip();drawSlides(true);g.restore();pipFrame(b);return drawOv()}
-  drawSlides(true);  // 'slidecam'
-  if(camReady()){g.save();g.beginPath();g.rect(b.x,b.y,b.w,b.h);g.clip();coverIn(camEl,camEl.videoWidth,camEl.videoHeight,b.x,b.y,b.w,b.h);g.restore();pipFrame(b)}
-  drawOv()}
- async function refreshCams(){try{const c=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput'),cur=$('#cam').value;
-   fillSel('#cam',c.length?c.map((d,i)=>[d.deviceId,d.label||'Camera '+(i+1)]):[['','No camera found']]);if(cur)try{$('#cam').value=cur}catch(e){}}catch(e){}}
- function camStop(){if(camS)camS.getTracks().forEach(t=>t.stop());camS=null;camEl.srcObject=null}
- async function camStart(){if(camS)return true;
-  try{const id=$('#cam').value;camS=await navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{}),width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:false});
-   camEl.srcObject=camS;await camEl.play();
-   camS.getVideoTracks()[0].addEventListener('ended',()=>{if(!camS)return;setSrc('slides');warn('⚠ The camera was disconnected, so the stream is showing slides again.');try{logEv('Camera lost — stream switched back to slides')}catch(e){}});
-   refreshCams();return true}catch(e){camStop();return false}}
- function setSrc(m){SRC=m;$('#src').value=m;if(m=='slides')camStop()}
- $('#src').onchange=async e=>{const m=e.target.value,fd=!!S.fade;if(fd)xg.drawImage(cv,0,0);
-  if(m!='slides'&&!await camStart()){setSrc('slides');warn('⚠ Could not open the camera. Check it is plugged in and allowed, and not in use by another app.');return}
-  setSrc(m);if(fd)xfT=performance.now();try{if(L)logEv('Stream now shows: '+e.target.selectedOptions[0].textContent)}catch(x){}};
- $('#cam').onchange=async()=>{if(SRC=='slides')return;camStop();if(!await camStart()){setSrc('slides');warn('⚠ Could not open that camera, so the stream is showing slides.')}};
+  g.globalAlpha=fe;lines(b,s,640,y0);g.globalAlpha=1;drawOv()}
  // in-app stream preview: copies the stream picture (drawing it itself when not live)
  let pvT=null;$('#pvc').onchange=e=>{const c=$('#pvw'),x=c.getContext('2d');clearInterval(pvT);c.style.display=e.target.checked?'block':'none';
   if(e.target.checked)pvT=setInterval(()=>{try{if(!L)draw();x.drawImage(cv,0,0,320,180)}catch(_){}},150)};
- // ---- Facebook Live (desktop app): status, audio meter, auto-reconnect
- const logEv=(m)=>{const t=new Date(),p=n=>String(n).padStart(2,'0'),ts=t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+':'+p(t.getSeconds());
-  const e=$('#slogl');if(e){e.textContent+=(e.textContent?'\n':'')+ts.slice(11)+'  '+m;e.scrollTop=e.scrollHeight;const L=e.textContent.split('\n');if(L.length>200)e.textContent=L.slice(-200).join('\n')}
-  try{window.native&&native.logAppend&&native.logAppend([ts+'  '+m])}catch(x){}};
- if($('#slogo'))$('#slogo').onclick=()=>{window.native&&native.logOpen&&native.logOpen()};
+ // destination choice (the key and any custom address are never saved)
+ {const d=$('#dest');try{if(['facebook','youtube','custom'].includes(localStorage.dest))d.value=localStorage.dest}catch(e){}
+  const sh=()=>{$('#desturl_row').style.display=d.value=='custom'?'flex':'none';const n={facebook:'Facebook (a new key for each broadcast)',youtube:'YouTube (the key is under Go Live > Stream in YouTube Studio)',custom:'any RTMP server'};$('#key').placeholder=d.value=='custom'?'Stream key (optional if in the address)':'Stream key'};
+  d.onchange=()=>{try{localStorage.dest=d.value}catch(e){}sh()};sh()}
+ // ---- Live stream (desktop app): status, audio meter, auto-reconnect
  const setSt=(m,c)=>{const e=$('#st');e.textContent=m;e.style.color=c=='bad'?'#ff6b6b':c=='warn'?'#ffc14d':c=='ok'?'#3ecf8e':''};
  const fmtD=s=>[s/3600|0,(s/60|0)%60,s%60|0].map(n=>String(n).padStart(2,'0')).join(':');
  function recStop(){const r=L&&L.rec;if(r){L.rec=null;try{r.state!='inactive'&&r.stop()}catch(e){}}}
  function recStart(){const mt=['video/webm;codecs=h264,opus','video/webm;codecs=vp8,opus'].find(m=>MediaRecorder.isTypeSupported(m));
-  L.h264=!!mt&&/h264/.test(mt);const r=L.rec=new MediaRecorder(L.ms,mt?{mimeType:mt,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000});
+  const r=L.rec=new MediaRecorder(L.ms,mt?{mimeType:mt,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000});
   r.ondataavailable=async e=>{if(L&&L.rec===r&&e.data.size)native.chunk(await e.data.arrayBuffer())};r.start(250);L.t0=Date.now()}
  async function connect(){if(!L)return;recStop();
-  if(!await native.start({dests:L.dests})){return liveStop('Could not start ffmpeg','bad')}
+  if(!await native.start(L.key,L.dest)){return liveStop('Could not start ffmpeg','bad')}
   if(!L)return;L.conf=false;L.ls=Date.now();recStart();L.up=true;setSt('Connecting…','warn')}
- function liveStop(msg,c){if(!L)return;const l=L;L=null;logEv((msg?'Stopped: '+msg:'Stopped by you')+' — live '+fmtD((Date.now()-l.start)/1000)+', '+(l.drops||0)+' drop'+((l.drops||0)==1?'':'s'));clearInterval(l.tm);clearInterval(l.tk);clearInterval(l.mt);clearTimeout(l.rt);
-  Object.values(vids).forEach(v=>v.pause());try{l.rec&&l.rec.state!='inactive'&&l.rec.stop()}catch(e){}native.stop();try{l.ac.close()}catch(e){}try{window.__recEnd&&window.__recEnd(l)}catch(e){}
+ function liveStop(msg,c){if(!L)return;const l=L;L=null;clearInterval(l.tm);clearInterval(l.tk);clearInterval(l.mt);clearTimeout(l.rt);
+  Object.values(vids).forEach(v=>v.pause());vids={};try{l.rec&&l.rec.state!='inactive'&&l.rec.stop()}catch(e){}native.stop();try{l.ac.close()}catch(e){}
   $('#go').textContent='Go live';$('#go').classList.remove('on');$('#meter i').style.width='0';setSt(msg||'Idle',c)}
  if(window.native){
-  native.onStat(s=>{if(L){if(!L.conf){logEv(L.everLive?'Reconnected — live again':'Connected — live');L.dropAt&&logEv('  (was down for '+Math.round((Date.now()-L.dropAt)/1000)+' s)');L.dropAt=0}L.kbps=s.kbps;L.spd=s.speed;L.conf=true;L.everLive=true;L.ls=Date.now()}});
-  // A stream that has been live keeps retrying (up to 100 times) so a dropped connection mid-service recovers by itself;
-  // one that never got live (wrong key, no internet) gives up after 5 tries so the real error is shown.
-  const maxTries=()=>L.everLive?100:5;
-  window.__reconn=(err)=>{if(!L)return;L.up=false;recStop();if(!L.dropAt)L.dropAt=Date.now();L.drops=(L.drops||0)+1;logEv('Dropped: '+(err||'unknown')+' (try '+(L.tries+1)+')');
-   if(L.tries>=maxTries())return liveStop('Stream ended: '+(err||'unknown error'),'bad');
-   L.tries++;setSt(`Reconnecting (${L.tries}${L.everLive?'':'/5'})… ${err||''}`,'warn');clearTimeout(L.rt);L.rt=setTimeout(connect,Math.min(3000*L.tries,12000))};
-  native.onEnd((code,err)=>{if(!L)return;window.__reconn(err||'code '+code)})}
-  // ---- destinations (Facebook / YouTube / custom, optionally two at once) and local recording
- {const pl=$('#plat'),pl2=$('#plat2');
-  const sync=()=>{$('#curlrow').hidden=!(pl.value=='custom'||(false));$('#d2box').hidden=!$('#d2on').checked;$('#curl2row').hidden=pl2.value!='custom'};
-  const keyPh=()=>{$('#key').placeholder=pl.value=='yt'?'YouTube stream key':pl.value=='fb'?'Facebook stream key':'Stream key'};
-  if(PF.plat)pl.value=PF.plat;if(PF.plat2)pl2.value=PF.plat2;$('#curl').value=PF.curl||'';$('#curl2').value=PF.curl2||'';$('#d2on').checked=!!PF.d2on;$('#recon').checked=!!PF.rec;
-  pl.onchange=()=>{pfSet('plat',pl.value);sync();keyPh()};pl2.onchange=()=>{pfSet('plat2',pl2.value);sync()};
-  $('#d2on').onchange=()=>{pfSet('d2on',$('#d2on').checked);sync()};
-  $('#curl').onchange=()=>pfSet('curl',$('#curl').value.trim());$('#curl2').onchange=()=>pfSet('curl2',$('#curl2').value.trim());
-  $('#curlrow').hidden=pl.value!='custom';sync();keyPh();
-  window.__dests=()=>{const d=[{plat:pl.value,base:$('#curl').value.trim(),key:$('#key').value.trim()}];if($('#d2on').checked)d.push({plat:pl2.value,base:$('#curl2').value.trim(),key:$('#key2').value.trim()});return d};
-  // recording
-  $('#recon').onchange=()=>pfSet('rec',$('#recon').checked);
-  $('#ccli').value=PF.ccli||'';$('#ccli').onchange=()=>pfSet('ccli',$('#ccli').value.trim().replace(/[^\w\- ]/g,'').slice(0,30));
-  $('#g1').oninput=()=>{if(L&&L.g1)L.g1.gain.value=$('#g1').value/100};$('#g2').oninput=()=>{if(L&&L.g2)L.g2.gain.value=$('#g2').value/100};
-  const showDir=async()=>{try{$('#recpath').textContent='Folder: '+(PF.recDir||await native.recDefDir())}catch(e){}};if(window.native&&native.recDefDir)showDir();
-  $('#recdir').onclick=async()=>{const d=await native.recDir();if(d){pfSet('recDir',d);showDir()}};
-  $('#recopen').onclick=()=>native.recOpen(PF.recDir||'');
-  if(window.native&&native.onRecErr)native.onRecErr(m=>{try{warn('⚠ Recording problem: '+m+' (is the disk full?)');logEv('Recording problem: '+m)}catch(e){}});
-  window.__recStart=async l=>{if(!$('#recon').checked)return;const r=await native.recStart(PF.recDir||'',!!l.h264);
-   if(!r||!r.ok){warn('⚠ Could not start recording: '+((r&&r.error)||'unknown error'));logEv('Recording could not start');return}
-   const mt=['video/webm;codecs=h264,opus','video/webm;codecs=vp8,opus'].find(m=>MediaRecorder.isTypeSupported(m));
-   const fr=new MediaRecorder(l.ms,mt?{mimeType:mt,videoBitsPerSecond:3500000}:{videoBitsPerSecond:3500000});
-   fr.ondataavailable=async e=>{if(e.data.size)native.recChunk(await e.data.arrayBuffer())};fr.start(1000);l.fr=fr;logEv('Recording to '+r.file)};
-  window.__recEnd=async l=>{if(!l.fr)return;const fr=l.fr;l.fr=null;
-   await new Promise(res=>{fr.onstop=()=>setTimeout(res,300);try{fr.state!='inactive'?fr.stop():res()}catch(e){res()}});
-   warn('Saving recording…');const r=await native.recStop();
-   if(r&&r.file){logEv('Recording saved: '+r.file+(r.converted?'':' (kept as .webm)'));warn('Recording saved: '+r.file.split(/[\\/]/).pop())}
-   else{logEv('Recording not saved'+(r&&r.error?': '+r.error:''));warn('')}}}
-$('#go').onclick=async()=>{
+  native.onStat(s=>{if(L){L.kbps=s.kbps;L.spd=s.speed;L.conf=true;L.ls=Date.now()}});
+  native.onEnd((code,err)=>{if(!L)return;L.up=false;recStop();
+   if(L.tries>=5)return liveStop('Stream ended: '+(err||'code '+code),'bad');
+   L.tries++;setSt(`Reconnecting (${L.tries}/5)… ${err||''}`,'warn');L.rt=setTimeout(connect,Math.min(3000*L.tries,12000))})}
+ $('#go').onclick=async()=>{
   if(!window.native)return setSt('Streaming needs the desktop app','bad');
   if(L)return liveStop();
-  const dests=window.__dests();if(!dests[0].key)return setSt('Enter stream key','warn');if(dests.length>1&&!dests[1].key)return setSt('Enter the second stream key (or untick “Also stream to a second place”)','warn');
-  if(dests.some(d=>d.plat=='custom'&&!/^rtmps?:\/\//i.test(d.base)))return setSt('Custom address must start with rtmp:// or rtmps://','warn');
-  // pre-flight check: ask before going live if something looks wrong (nothing is blocked)
-  {const w=[];
-   if(!$('#mic').options.length&&!$('#mic2').value)w.push('No microphone is chosen (press Detect devices first). The stream will have no microphone sound.');
-   if(!navigator.onLine)w.push('The computer reports no internet connection.');
-   if(native.missingFiles){const ps=[...new Set(S.slides.filter(s=>s.vid).map(s=>{try{return decodeURIComponent(s.vid.slice('pmedia://v/'.length))}catch(e){return''}}).filter(Boolean))];
-    let miss=[];try{miss=ps.length?await native.missingFiles(ps):[]}catch(e){}
-    if(miss.length)w.push(miss.length+' video background file'+(miss.length>1?'s are':' is')+' missing ('+miss.slice(0,2).map(p=>p.split(/[\\/]/).pop()).join(', ')+(miss.length>2?'…':'')+').')}
-   if(w.length&&!confirm('Before going live:\n\n• '+w.join('\n• ')+'\n\nGo live anyway?'))return}
-  if(L)return;
+  const kind=$('#dest').value,durl=$('#desturl').value.trim(),key=$('#key').value.trim();
+  if(kind=='custom'&&!/^rtmps?:\/\/\S+$/i.test(durl))return setSt('Enter the rtmp:// or rtmps:// address','warn');
+  if(!key&&kind!='custom')return setSt('Enter stream key','warn');
+  if(!key&&kind=='custom'&&!/^rtmps?:\/\/[^\/]+\/[^\/]+\/.+/.test(durl))return setSt('Enter a stream key (or a full address that includes it)','warn');
   const ac=new AudioContext(),dest=ac.createMediaStreamDestination(),mix=ac.createGain(),an=ac.createAnalyser();an.fftSize=1024;mix.connect(dest);mix.connect(an);
-  L=window.__L={dests,ac,mix,tries:0,up:false,start:Date.now(),kbps:0,spd:0};const l=L;
-  const addIn=async(sel,lvl,key)=>{try{const m=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$(sel).value?{exact:$(sel).value}:undefined,echoCancellation:false,autoGainControl:false}});const gn=ac.createGain();gn.gain.value=($(lvl).value||100)/100;ac.createMediaStreamSource(m).connect(gn);gn.connect(mix);L&&(L[key]=gn);return m}catch(e){return null}};
-  await addIn('#mic','#g1','g1');if($('#mic2').value){if(!await addIn('#mic2','#g2','g2')){try{logEv('Second audio input could not be opened')}catch(e){}}}
+  L=window.__L={key,dest:{kind,url:durl},ac,mix,tries:0,up:false,start:Date.now(),kbps:0,spd:0};const l=L;
+  try{const m=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$('#mic').value?{exact:$('#mic').value}:undefined,echoCancellation:false}});ac.createMediaStreamSource(m).connect(mix)}catch(e){}
   if(L!==l)return;connectAu();
   draw();l.tm=setInterval(draw,33);
   l.ms=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
   const buf=new Uint8Array(an.fftSize);
   l.mt=setInterval(()=>{an.getByteTimeDomainData(buf);let pk=0;for(const v of buf)pk=Math.max(pk,Math.abs(v-128));const lv=pk/128;
    const i=$('#meter i');i.style.width=Math.min(100,lv*100)+'%';i.style.background=lv>.9?'#ff6b6b':lv>.7?'#ffc14d':'#3ecf8e'},100);
-  l.tk=setInterval(()=>{if(!L||!L.up)return;
-   // stuck for a long time without ffmpeg ending: stop that ffmpeg and start a fresh one
-   if(!L.conf&&Date.now()-L.t0>30000){native.stop();return window.__reconn('connection timed out')}
-   if(!L.conf)return setSt('Connecting…','warn');if(Date.now()-L.t0>20000&&Date.now()-L.ls<4000)L.tries=0;
-   if(Date.now()-L.ls>20000){native.stop();return window.__reconn('no data was sent for 20 seconds')}
-   if(Date.now()-L.ls>8000)return setSt('⚠ No data is being sent — check the internet connection (will retry)','bad');
+  l.tk=setInterval(()=>{if(!L||!L.up)return;if(!L.conf)return setSt('Connecting…','warn');if(Date.now()-L.t0>20000)L.tries=0;
+   if(Date.now()-L.ls>8000)return setSt('⚠ No data is being sent — check the internet connection','bad');
    setSt(`● LIVE ${fmtD((Date.now()-L.start)/1000)}${L.kbps?' · '+L.kbps+' kb/s':''}${L.spd&&L.spd<.9?' · slow':''}`,L.spd&&L.spd<.9?'warn':'ok')},1000);
-  logEv('Go live pressed'+(dests.length>1?' (2 destinations)':''));$('#go').textContent='Stop';$('#go').classList.add('on');setSt('Connecting…','warn');await connect();if(L===l)await window.__recStart(l)};
+  $('#go').textContent='Stop';$('#go').classList.add('on');setSt('Connecting…','warn');await connect()};
  // updates (desktop app only)
  if(window.native&&native.onUpdate){
   const u=$('#upd'),b=$('#updb');let manual=false;
@@ -742,7 +569,7 @@ $('#go').onclick=async()=>{
    else if(m.state=='error'){u.textContent='Update failed'+(m.message?': '+m.message:'');u.title=m.message||''}});
   b.onclick=async()=>{if(!await native.installUpdate())u.textContent='Can’t restart while streaming'};
   $('#chk').onclick=()=>{manual=true;u.textContent='Checking…';native.checkUpdate()};
- }else $('#aboutrow').closest('.card').style.display='none';
+ }else $('#aboutrow').style.display='none';
  fill();show();
 }
 </script></html>
