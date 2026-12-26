@@ -64,6 +64,7 @@ body.output,body.stage{background:#000;overflow:hidden}
 <main><nav id="tabs"><button data-tab="edit" class="on">Edit</button><button data-tab="lib">Library</button><button data-tab="live">Live</button></nav><section id="tab-edit" class="tab"><div class="slide" id="prev"><div class="tx"></div></div>
 <div class="card"><textarea id="t" placeholder="Slide text"></textarea>
 <div class="row"><input type="text" id="sec" placeholder="Section label for this slide (e.g. Song 1, Sermon) — shows in the list" style="flex:1"></div>
+<div class="row"><small>Stream view</small><select id="slv" title="What the Facebook stream shows once you reach this slide. Slides with no choice leave the stream as it is."><option value="">No change</option><option value="slides">Slides</option><option value="cam">Camera</option><option value="camslide">Camera + small slides</option><option value="slidecam">Slides + small camera</option></select><button id="slvall" title="Give every slide this stream view">Set on all slides</button></div>
 <div class="row"><input type="text" id="ft" placeholder="Credits / footer for this slide (small text at the bottom, e.g. Words: John Newton · CCLI #22025)" style="flex:1" maxlength="200"></div>
 <div class="row"><label>Background <input type="color" id="bg"></label><label>Text <input type="color" id="c"></label>
 <label>Size <input type="range" id="fs" min="3" max="16" step=".5"> <input type="number" id="fsn" min="1" max="40" step=".5"></label>
@@ -169,12 +170,12 @@ let PF={};try{PF=JSON.parse(ST.get('prefs')||'{}')||{}}catch(e){PF={}}
 const pfSet=(k,v)=>{PF[k]=v;try{ST.set('prefs',JSON.stringify(PF))}catch(e){}};
 document.body.className=mode;
 const FF={sans:'system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',impact:'Impact,"Arial Black",sans-serif',mono:'Consolas,"Courier New",monospace',script:'"Segoe Script","Brush Script MT",cursive'};
-const def=()=>({t:'',bg:'#0b1d3a',c:'#ffffff',fs:8,img:'',vid:'',vs:false,song:'',sec:'',al:'center',va:'middle',ff:'sans',sh:'soft'});
+const def=()=>({t:'',bg:'#0b1d3a',c:'#ffffff',fs:8,img:'',vid:'',vs:false,song:'',sv:'',sec:'',al:'center',va:'middle',ff:'sans',sh:'soft'});
 // ---- validate any state coming from storage / import / other windows
 const HEX=/^#[0-9a-f]{6}$/i,AL=['left','center','right'],VA=['top','middle','bottom'],SH=['soft','outline','none'];
 function sane(x,fresh){try{if(!x||typeof x!='object'||!Array.isArray(x.slides))return null;
  const sl=x.slides.filter(s=>s&&typeof s=='object').map(s=>{const o=def();
-  if(typeof s.t=='string')o.t=s.t;if(typeof s.sec=='string')o.sec=s.sec.slice(0,60);if(typeof s.ft=='string'&&s.ft.trim())o.ft=s.ft.slice(0,200);if(s.vs===true)o.vs=true;if(typeof s.song=='string')o.song=s.song.slice(0,60);if(typeof s.vid=='string'&&/^pmedia:\/\/v\//.test(s.vid)&&s.vid.length<1000)o.vid=s.vid;if(HEX.test(s.bg))o.bg=s.bg;if(HEX.test(s.c))o.c=s.c;const f=+s.fs;if(f>=1&&f<=40)o.fs=f;
+  if(typeof s.t=='string')o.t=s.t;if(typeof s.sec=='string')o.sec=s.sec.slice(0,60);if(typeof s.ft=='string'&&s.ft.trim())o.ft=s.ft.slice(0,200);if(s.vs===true)o.vs=true;if(['slides','cam','camslide','slidecam'].includes(s.sv))o.sv=s.sv;if(typeof s.song=='string')o.song=s.song.slice(0,60);if(typeof s.vid=='string'&&/^pmedia:\/\/v\//.test(s.vid)&&s.vid.length<1000)o.vid=s.vid;if(HEX.test(s.bg))o.bg=s.bg;if(HEX.test(s.c))o.c=s.c;const f=+s.fs;if(f>=1&&f<=40)o.fs=f;
   if(typeof s.img=='string'&&/^data:image\//.test(s.img))o.img=s.img;
   if(AL.includes(s.al))o.al=s.al;if(VA.includes(s.va))o.va=s.va;if(SH.includes(s.sh))o.sh=s.sh;if(FF[s.ff])o.ff=s.ff;return o});
  if(!sl.length)return null;
@@ -238,7 +239,7 @@ function show(){
   if(S.fade&&fadeI!==S.i&&fadeI!==null){const x=$('#out .tx');x.classList.remove('fi');void x.offsetWidth;x.classList.add('fi')}fadeI=S.i;return}
  if(mode=='stage'){paint($('#sc'),cur(),S.black,false);paint($('#sn'),S.slides[S.i+1]||null,false,true);tickOv();return}
  const L=$('#list');L.innerHTML='';
- S.slides.forEach((s,i)=>{const d=mk();d.className+=' th'+(i==S.i?' cur':'');d.insertAdjacentHTML('afterbegin','<b>'+(i+1)+(s.vid?' 🎞':'')+'</b>');if(s.sec){const e=document.createElement('i');e.className='sc';e.textContent=s.sec;d.appendChild(e)}paint(d,s,false,true);d.onclick=()=>go(i);
+ S.slides.forEach((s,i)=>{const d=mk();d.className+=' th'+(i==S.i?' cur':'');d.insertAdjacentHTML('afterbegin','<b>'+(i+1)+(s.vid?' 🎞':'')+(s.sv&&s.sv!='slides'?' 📷':'')+'</b>');if(s.sec){const e=document.createElement('i');e.className='sc';e.textContent=s.sec;d.appendChild(e)}paint(d,s,false,true);d.onclick=()=>go(i);
   d.draggable=true;d.ondragstart=e=>{dragI=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'};
   d.ondragover=e=>{e.preventDefault();d.classList.add('dov')};d.ondragleave=()=>d.classList.remove('dov');
   d.ondrop=e=>{e.preventDefault();d.classList.remove('dov');if(dragI>=0)move(dragI,i);dragI=-1};L.appendChild(d)});
@@ -257,7 +258,7 @@ function restore(j){const n=sane(UNSNAP(j));if(!n)return;n.roll=S.roll;n.fade=S.
 function undo(){if(!HST.u.length)return;HST.r.push(SNAP());restore(HST.u.pop())}
 function redo(){if(!HST.r.length)return;HST.u.push(SNAP());restore(HST.r.pop())}
 function move(from,to){if(from===to||to<0||to>=S.slides.length||from<0||from>=S.slides.length)return;snap();const[x]=S.slides.splice(from,1);S.slides.splice(to,0,x);S.i=to;fill();upd()}
-function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;$('#fadec').checked=!!S.fade;$('#sec').value=s.sec||'';$('#ft').value=s.ft||'';$('#vsc').checked=!!s.vs;
+function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;$('#fadec').checked=!!S.fade;$('#sec').value=s.sec||'';$('#ft').value=s.ft||'';$('#slv').value=s.sv||'';$('#vsc').checked=!!s.vs;
  $('#al').value=s.al;$('#va').value=s.va;$('#ff').value=s.ff;$('#sh').value=s.sh}
 const warn=m=>{const e=$('#warn');if(e)e.textContent=m};
 let svT=0;function save(){if(window.__noSave)return;try{ST.set('pres',JSON.stringify(S));warn('')}catch(e){warn('⚠ Not saved (storage full). Export JSON now.')}}
@@ -265,7 +266,7 @@ addEventListener('beforeunload',()=>{if(!mode){save();ST.flush()}});addEventList
 function sync(){clearTimeout(svT);svT=setTimeout(save,400);
  for(let i=wins.length-1;i>=0;i--){if(wins[i].closed)wins.splice(i,1);else wins[i].postMessage({S},'*')}}
 let rmPush=()=>{};
-function upd(){show();sync();rmPush();if(window.__trk)window.__trk()}
+function upd(){show();sync();rmPush();if(window.__trk)window.__trk();if(window.__viewFor)window.__viewFor()}
 function go(n){S.i=Math.max(0,Math.min(S.slides.length-1,n));fill();upd()}
 function key(k){if(k==' '||k=='ArrowRight'||k=='PageDown')go(S.i+1);else if(k=='ArrowLeft'||k=='PageUp')go(S.i-1);else if(k=='b'||k=='B'){S.black=!S.black;upd()}}
 addEventListener('message',e=>{const d=e.data||{};if(d.S){const n=sane(d.S);if(n){S=n;show()}}if(!mode){if(d.ready)sync();if(d.key)key(d.key)}});
@@ -302,6 +303,8 @@ else{
   if(!confirm('Delete slide '+(S.i+1)+'? (You can undo with Ctrl+Z.)'))return;snap();S.slides.splice(S.i,1);go(Math.min(S.i,S.slides.length-1))};
  $('#rollc').onchange=e=>{S.roll=e.target.checked;upd()};$('#fadec').onchange=e=>{S.fade=e.target.checked;upd()};
  $('#secsel').onchange=e=>go(+e.target.value);$('#sec').oninput=e=>{snap('sec'+S.i);cur().sec=e.target.value.slice(0,60);upd()};
+ $('#slv').onchange=e=>{snap('sv'+S.i);if(e.target.value)cur().sv=e.target.value;else delete cur().sv;upd()};
+ $('#slvall').onclick=()=>{const v=$('#slv').value;if(!confirm(v?'Give all '+S.slides.length+' slides this stream view?':'Clear the stream view on all '+S.slides.length+' slides?'))return;snap();S.slides.forEach(s=>{if(v)s.sv=v;else delete s.sv});upd()};
  $('#vsc').onchange=e=>{snap('vs'+S.i);cur().vs=e.target.checked;upd()};
  $('#ft').oninput=e=>{snap('ft'+S.i);const v=e.target.value.slice(0,200);if(v.trim())cur().ft=v;else delete cur().ft;upd()};
  $('#t').oninput=e=>{snap('t'+S.i);cur().t=e.target.value;upd()};
@@ -492,7 +495,7 @@ else{
  // ---- load a translation from a text / CSV / JSON file (the person's own licensed copy)
  async function needKJV(){if(!window.KJV)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='kjv.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
  function parseBibleText(txt){const books=window.KJV.map(b=>b[0]),bn=books.map(norm),skipped={n:0};
-  const bookOf=tok=>{const t=norm(tok);if(!t)return null;if(AB[t])return AB[t];let i=bn.indexOf(t);if(i<0&&t.length>=3)i=bn.findIndex(x=>x.startsWith(t));return i<0?null:books[i]};
+  const bookOf=tok=>{tok=String(tok).replace(/^\s*(\d)\s*(?:st|nd|rd)\b/i,'$1');const t=norm(tok);if(!t)return null;if(AB[t])return AB[t];let i=bn.indexOf(t);if(i<0&&t.length>=3)i=bn.findIndex(x=>x.startsWith(t));return i<0?null:books[i]};
   const data={};let n=0;
   const put=(b,c,v,t)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(!b||!(c>0&&c<=150)||!(v>0&&v<=180)||!t){skipped.n++;return}((data[b]=data[b]||[])[c-1]=data[b][c-1]||[])[v-1]=t;n++};
   const j=txt.trim();
@@ -526,7 +529,7 @@ else{
    return{t:body+'\n— '+refTxt(g[0][0],g[g.length-1][0])+' ('+$('#scr_tr').value+')',ff:'serif',al:'left',fs:len<120?8:len<220?6.5:len<340?5.5:4.5}}).map((o,i)=>{const nt=BIBN[$('#scr_tr').value];if(i==0&&nt)o.ft=nt;return o})}
  async function scrPassage(){const m=$('#scr_msg');m.textContent='';
   const tr=$('#scr_tr').value;if(!BIBS[tr]){try{if(!window[tr])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=TRF[tr];s.onload=ok;s.onerror=no;document.head.appendChild(s)})}catch(e){m.textContent='Could not load the Bible text ('+TRF[tr]+' is missing from the app).';return null}}
-  const r=parseRef($('#scr_ref').value);if(!r){m.textContent='Try a reference like John 3:16-18 or Psalm 23.';return null}if(r.err){m.textContent=r.err;return null}if(!r.vs.length){m.textContent='That verse is not in this translation (the WEB leaves out a few verses).';return null}
+  const r=parseRef($('#scr_ref').value);if(!r){m.textContent='Try a reference like John 3:16-18 or Psalm 23.';return null}if(r.err){m.textContent=r.err;return null}if(!r.vs.length){m.textContent='That verse is not in this translation (some translations leave out a few verses).';return null}
   const a=scrSlides(r,+$('#scr_n').value),nm=(r.bk=='Psalms'?'Psalm':r.bk)+' '+r.ch+(r.vs.length==1?':'+r.a:'');
   return{a,sec:nm,lib:(r.bk=='Psalms'?'Psalm':r.bk)+' '+r.ch+':'+(r.a==r.e?r.a:r.a+'–'+r.e)+' ('+tr+')'}}
  $('#scr_add').onclick=async()=>{const p=await scrPassage();if(!p)return;insertSlides(p.a,p.sec);$('#scr_msg').textContent='Added '+p.a.length+' slide'+(p.a.length>1?'s':'')+'.'};
@@ -622,8 +625,8 @@ else{
    $('#bklrow').hidden=true;doRestore(x)}}
  // phone / tablet remote (desktop app)
  let rmOn=false;
- rmPush=()=>{if(rmOn&&window.native)native.remoteState({i:S.i,total:S.slides.length,black:!!S.black,slides:S.slides.map(s=>({t:s.t,sec:s.sec}))})};
- if(window.native&&native.onRemote)native.onRemote(c=>{if(c.cmd=='next')go(S.i+1);else if(c.cmd=='prev')go(S.i-1);else if(c.cmd=='black')key('b');else if(c.cmd=='go'&&Number.isInteger(c.i))go(c.i);else if(c.cmd=='msg'&&window.__setMsg)window.__setMsg(c.t)});
+ rmPush=()=>{if(rmOn&&window.native)native.remoteState({i:S.i,total:S.slides.length,black:!!S.black,src:window.__src||'slides',slides:S.slides.map(s=>({t:s.t,sec:s.sec}))})};
+ if(window.native&&native.onRemote)native.onRemote(c=>{if(c.cmd=='next')go(S.i+1);else if(c.cmd=='prev')go(S.i-1);else if(c.cmd=='black')key('b');else if(c.cmd=='go'&&Number.isInteger(c.i))go(c.i);else if(c.cmd=='msg'&&window.__setMsg)window.__setMsg(c.t);else if(c.cmd=='view'&&window.__applyView)window.__applyView(c.t)});
  const showQr=async urls=>{const q=$('#rm_qr');q.innerHTML='';
   try{if(!window.qrcode)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
    const url=urls.find(x=>/^http:\/\/(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))\./.test(x))||urls[0],c=qrcode(0,'M');c.addData(url);c.make();
@@ -737,10 +740,15 @@ else{
    camEl.srcObject=camS;await camEl.play();
    camS.getVideoTracks()[0].addEventListener('ended',()=>{if(!camS)return;setSrc('slides');warn('⚠ The camera was disconnected, so the stream is showing slides again.');try{logEv('Camera lost — stream switched back to slides')}catch(e){}});
    refreshCams();return true}catch(e){camStop();return false}}
- function setSrc(m){SRC=m;$('#src').value=m;if(m=='slides')camStop()}
+ function setSrc(m){SRC=m;window.__src=m;$('#src').value=m;if(m=='slides')camStop();try{rmPush()}catch(e){}}
  $('#src').onchange=async e=>{const m=e.target.value,fd=!!S.fade;if(fd)xg.drawImage(cv,0,0);
   if(m!='slides'&&!await camStart()){setSrc('slides');warn('⚠ Could not open the camera. Check it is plugged in and allowed, and not in use by another app.');return}
   setSrc(m);if(fd)xfT=performance.now();try{if(L)logEv('Stream now shows: '+e.target.selectedOptions[0].textContent)}catch(x){}};
+ // a slide can carry a stream view: arriving on it switches the stream (only while live or while the stream preview is on, so browsing slides never switches a camera on by itself)
+ let vwLast=null;
+ const applyView=v=>{if(!['slides','cam','camslide','slidecam'].includes(v)||v==SRC)return;const s=$('#src');s.value=v;s.dispatchEvent(new Event('change'))};
+ window.__applyView=applyView;
+ window.__viewFor=force=>{if(mode)return;const c=cur();if(!force&&c===vwLast)return;vwLast=c;const v=c&&c.sv;if(!v)return;let pv=false;try{pv=$('#pvc').checked}catch(e){}if(L||pv)applyView(v)};
  $('#cam').onchange=async()=>{if(SRC=='slides')return;camStop();if(!await camStart()){setSrc('slides');warn('⚠ Could not open that camera, so the stream is showing slides.')}};
  // in-app stream preview: copies the stream picture (drawing it itself when not live)
  let pvT=null;$('#pvc').onchange=e=>{const c=$('#pvw'),x=c.getContext('2d');clearInterval(pvT);c.style.display=e.target.checked?'block':'none';
@@ -830,7 +838,7 @@ $('#go').onclick=async()=>{
    if(Date.now()-L.ls>20000){native.stop();return window.__reconn('no data was sent for 20 seconds')}
    if(Date.now()-L.ls>8000)return setSt('⚠ No data is being sent — check the internet connection (will retry)','bad');
    setSt(`● LIVE ${fmtD((Date.now()-L.start)/1000)}${L.kbps?' · '+L.kbps+' kb/s':''}${L.spd&&L.spd<.9?' · slow':''}`,L.spd&&L.spd<.9?'warn':'ok')},1000);
-  logEv('Go live pressed'+(dests.length>1?' (2 destinations)':''));$('#go').textContent='Stop';$('#go').classList.add('on');setSt('Connecting…','warn');await connect();if(L===l)await window.__recStart(l)};
+  logEv('Go live pressed'+(dests.length>1?' (2 destinations)':''));$('#go').textContent='Stop';$('#go').classList.add('on');setSt('Connecting…','warn');await connect();if(L===l){await window.__recStart(l);window.__viewFor(true)}};
  // updates (desktop app only)
  if(window.native&&native.onUpdate){
   const u=$('#upd'),b=$('#updb');let manual=false;
