@@ -68,7 +68,7 @@ body.output,body.stage{background:#000;overflow:hidden}
 <div class="row"><input type="text" id="ft" placeholder="Credits / footer for this slide (small text at the bottom, e.g. Words: John Newton · CCLI #22025)" style="flex:1" maxlength="200"></div>
 <div class="row"><label>Background <input type="color" id="bg"></label><label>Text <input type="color" id="c"></label>
 <label>Size <input type="range" id="fs" min="3" max="16" step=".5"> <input type="number" id="fsn" min="1" max="40" step=".5"></label>
-<button id="imb">Image…</button><button id="vdb" title="Looping video background (desktop app)">Video…</button><label class="chk" title="Play the video's own sound on Output and in the stream"><input type="checkbox" id="vsc"> Video sound</label><label class="chk" title="Copy the video into Presenter's own folder so it never goes missing if you move or delete the original (uses disk space)"><input type="checkbox" id="vcopy"> Copy</label><button id="imc">Clear image/video</button><input type="file" id="vdf" accept="video/*" hidden><input type="file" id="imf" accept="image/*" hidden></div>
+<button id="imb">Image…</button><button id="vdb" title="Looping video background (desktop app)">Video…</button><label class="chk" title="Play the video's own sound on Output and in the stream"><input type="checkbox" id="vsc"> Video sound</label><small id="vsi" style="opacity:.85;max-width:260px"></small><label class="chk" title="Copy the video into Presenter's own folder so it never goes missing if you move or delete the original (uses disk space)"><input type="checkbox" id="vcopy"> Copy</label><button id="imc">Clear image/video</button><input type="file" id="vdf" accept="video/*" hidden><input type="file" id="imf" accept="image/*" hidden></div>
 <div class="row"><label>Align <select id="al"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label>
 <label>Position <select id="va"><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label>
 <label>Font <select id="ff"><option value="sans">Sans</option><option value="serif">Serif</option><option value="impact">Impact</option><option value="mono">Mono</option><option value="script">Script</option></select></label>
@@ -128,7 +128,9 @@ body.output,body.stage{background:#000;overflow:hidden}
 <div class="row"><small>Second input (camera / capture card)</small><select id="mic2"><option value="">None</option></select></div>
 <div class="row"><small>Level</small><input type="range" id="g2" min="0" max="150" value="100" style="flex:1" title="Volume of the second input in the stream (changes live)"></div>
 <small id="mic2h" style="display:block;opacity:.8"></small>
-<div class="row"><small>Output (speakers)</small><select id="spk"></select></div>
+<div class="row"><small title="Used for the Load audio player and for video sound on the projector Output window">Output (speakers)</small><select id="spk"></select></div>
+<div class="row"><button id="tsnd" title="Plays a short tone from the Output window on the speakers chosen above, so you can tell a speaker problem from a video-file problem">Test sound on Output window</button><small id="tsndm" style="opacity:.9"></small></div>
+<label class="chk" title="The preview here is silent while an Output window is open. Tick this to hear the video here as well. Never plays while you are live."><input type="checkbox" id="vmon"> Also play video sound on this screen (use headphones)</label>
 <div class="row"><button id="mf">Load audio…</button><button id="pl">Play/Pause</button><input type="file" id="mff" accept="audio/*,video/*" hidden></div></div>
 <div class="card"><h2>Stream settings</h2>
 
@@ -182,7 +184,8 @@ function sane(x,fresh){try{if(!x||typeof x!='object'||!Array.isArray(x.slides))r
  const n={slides:sl,i:Math.max(0,Math.min(sl.length-1,Number.isInteger(x.i)?x.i:0)),black:!!x.black,roll:!!x.roll,fade:!!x.fade,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''}};
  if(!fresh){if(x.lt&&typeof x.lt=='object')n.lt={on:!!x.lt.on,l1:String(x.lt.l1||'').slice(0,200),l2:String(x.lt.l2||'').slice(0,200)};
   if(x.tm&&typeof x.tm=='object')n.tm={on:!!x.tm.on,end:+x.tm.end||0,label:String(x.tm.label||'').slice(0,100)};
-  if(x.sm&&typeof x.sm=='object')n.sm={on:!!x.sm.on,t:String(x.sm.t||'').slice(0,140)}}
+  if(x.sm&&typeof x.sm=='object')n.sm={on:!!x.sm.on,t:String(x.sm.t||'').slice(0,140)};
+  if(typeof x.ao=='string')n.ao=x.ao.slice(0,300)}
  return n}catch(e){return null}}
 const START=()=>({i:0,black:false,roll:false,fade:false,lt:{on:false,l1:'',l2:''},tm:{on:false,end:0,label:''},slides:[{...def(),t:'Welcome'},{...def(),t:'Amazing grace,\nhow sweet the sound',bg:'#1b3a2b'}]});
 let S;try{S=sane(JSON.parse(ST.get('pres')),true)}catch(e){}
@@ -224,8 +227,11 @@ function rollRender(){
 function setVid(el,src,snd){let v=el.querySelector(':scope>video.bgv');if(!src){if(v)v.remove();return}
  if(!v){v=document.createElement('video');v.className='bgv';v.loop=true;v.autoplay=true;v.playsInline=true;el.insertBefore(v,el.firstChild)}
  v.muted=!snd;
+ // the Output window plays video sound on the speakers chosen in the Audio card (otherwise the computer's default)
+ if(snd&&mode=='output'&&v.setSinkId&&v.dataset.sink!==String(S.ao||'')){v.dataset.sink=String(S.ao||'');v.setSinkId(S.ao||'').catch(()=>{})}
  if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.play().catch(()=>{})}}
-function paint(el,s,blk,noVid){setVid(el,noVid?'':(s&&s.vid),mode=='output'&&!blk&&!!(s&&s.vs));el.style.background=s?(s.img?`center/cover url("${s.img}")`:s.bg):'#000';el.style.color=s?s.c:'#fff';const x=el.querySelector(':scope>.tx');
+// video sound: always on the Output window; on this screen only as a monitor (when you ask for it, or when no Output window is open) and never while live, so it cannot echo into the stream
+function paint(el,s,blk,noVid){setVid(el,noVid?'':(s&&s.vid),!blk&&!!(s&&s.vs)&&(mode=='output'||(!mode&&!window.__liveNow&&(PF.vmon||!wins.some(w=>!w.closed)))));el.style.background=s?(s.img?`center/cover url("${s.img}")`:s.bg):'#000';el.style.color=s?s.c:'#fff';const x=el.querySelector(':scope>.tx');
  x.style.setProperty('--fs',s?s.fs:8);x.textContent=s?s.t:'';el.classList.toggle('blk',!!blk);if(s&&s.ft&&!blk)el.dataset.ft=s.ft;else delete el.dataset.ft;
  if(s){x.style.textAlign=s.al;x.style.fontFamily=FF[s.ff];x.dataset.sh=s.sh;el.style.alignItems={top:'flex-start',bottom:'flex-end'}[s.va]||'center'}}
 // overlays (Output + Stage)
@@ -254,11 +260,11 @@ const SNAP=()=>JSON.stringify(S,(k,v)=>k=='img'&&v?ref(v):v);
 const UNSNAP=j=>JSON.parse(j,(k,v)=>k=='img'&&typeof v=='string'&&v.startsWith('@@')?imgArr[+v.slice(2)]:v);
 const HST={u:[],r:[],k:'',t:0};
 function snap(key){const n=Date.now();if(key&&key===HST.k&&n-HST.t<1500){HST.t=n;return}HST.k=key||'';HST.t=n;HST.u.push(SNAP());if(HST.u.length>60)HST.u.shift();HST.r=[]}
-function restore(j){const n=sane(UNSNAP(j));if(!n)return;n.roll=S.roll;n.fade=S.fade;n.lt=S.lt;n.tm=S.tm;n.sm=S.sm;S=n;HST.k='';fill();upd()}
+function restore(j){const n=sane(UNSNAP(j));if(!n)return;n.roll=S.roll;n.fade=S.fade;n.lt=S.lt;n.tm=S.tm;n.sm=S.sm;n.ao=S.ao;S=n;HST.k='';fill();upd()}
 function undo(){if(!HST.u.length)return;HST.r.push(SNAP());restore(HST.u.pop())}
 function redo(){if(!HST.r.length)return;HST.u.push(SNAP());restore(HST.r.pop())}
 function move(from,to){if(from===to||to<0||to>=S.slides.length||from<0||from>=S.slides.length)return;snap();const[x]=S.slides.splice(from,1);S.slides.splice(to,0,x);S.i=to;fill();upd()}
-function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;$('#fadec').checked=!!S.fade;$('#sec').value=s.sec||'';$('#ft').value=s.ft||'';$('#slv').value=s.sv||'';$('#vsc').checked=!!s.vs;
+function fill(){const s=cur();$('#t').value=s.t;$('#bg').value=s.bg;$('#c').value=s.c;$('#fs').value=s.fs;$('#fsn').value=s.fs;$('#rollc').checked=!!S.roll;$('#fadec').checked=!!S.fade;$('#sec').value=s.sec||'';$('#ft').value=s.ft||'';$('#slv').value=s.sv||'';$('#vsc').checked=!!s.vs;if(window.__vsProbe)window.__vsProbe();
  $('#al').value=s.al;$('#va').value=s.va;$('#ff').value=s.ff;$('#sh').value=s.sh}
 const warn=m=>{const e=$('#warn');if(e)e.textContent=m};
 let svT=0;function save(){if(window.__noSave)return;try{ST.set('pres',JSON.stringify(S));warn('')}catch(e){warn('⚠ Not saved (storage full). Export JSON now.')}}
@@ -269,7 +275,18 @@ let rmPush=()=>{};
 function upd(){show();sync();rmPush();if(window.__trk)window.__trk();if(window.__viewFor)window.__viewFor()}
 function go(n){S.i=Math.max(0,Math.min(S.slides.length-1,n));fill();upd()}
 function key(k){if(k==' '||k=='ArrowRight'||k=='PageDown')go(S.i+1);else if(k=='ArrowLeft'||k=='PageUp')go(S.i-1);else if(k=='b'||k=='B'){S.black=!S.black;upd()}}
-addEventListener('message',e=>{const d=e.data||{};if(d.S){const n=sane(d.S);if(n){S=n;show()}}if(!mode){if(d.ready)sync();if(d.key)key(d.key)}});
+// a short tone from the Output window, to check that its sound reaches the right speakers
+async function beepOut(){const rate=22050,n=rate*1.2|0,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,rate,true);b.setUint32(28,rate*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const f=Math.min(1,i/800,(n-i)/800);b.setInt16(44+i*2,Math.sin(2*Math.PI*440*i/rate)*0.35*f*32767,true)}
+ const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'}))),rep={ok:true,dev:'the default speakers'};
+ try{if(S.ao&&a.setSinkId){try{await a.setSinkId(S.ao);rep.dev='the speakers chosen in Output (speakers)'}catch(e){rep.dev='the default speakers (the chosen ones could not be used)'}}
+  await a.play();await new Promise(r=>setTimeout(r,500));rep.bytes=a.webkitAudioDecodedByteCount||0}catch(e){rep.ok=false;rep.err=String(e&&e.name||e)}
+ if(opener)opener.postMessage({beepResult:rep},'*')}
+addEventListener('message',e=>{const d=e.data||{};if(d.S){const n=sane(d.S);if(n){S=n;show()}}
+ if(mode=='output'&&d.beep)beepOut();
+ if(!mode){if(d.ready)sync();if(d.key)key(d.key);
+  if(d.beepResult){const r=d.beepResult,m=$('#tsndm');if(m)m.textContent=r.ok?'The Output window played a tone on '+r.dev+'. If you heard nothing, the sound is going to a different device: pick your speakers in Output (speakers), or check Windows’ volume mixer.':'The Output window could not play sound ('+(r.err||'unknown')+').'}}});
 addEventListener('keydown',e=>{
  if(mode){if(e.key=='Escape'){if(document.fullscreenElement)document.exitFullscreen();else window.close()}else if(e.key=='f'||e.key=='F')toggleFs();else if(opener)opener.postMessage({key:e.key},'*');return}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -431,6 +448,18 @@ else{
   $('#sm1').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('#smb').click()}};
   ['Wrap up please','5 minutes left','Slow down','Speak up','Welcome the visitors'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>setMsg(t);$('#smq').appendChild(b)});
   window.__setMsg=setMsg}
+ // does the slide's video actually have sound Presenter can play? (many background loops have no audio track, and some sound formats such as AC-3 or DTS are not supported)
+ {const cache={};let want='';
+  const msg={yes:'🔊 This video has sound.',no:'🔇 No playable sound found in this video (it may have no audio track, or its sound format is not supported — AAC or MP3 sound works).',fail:'⚠ This video could not be opened.'};
+  async function probe(src){if(cache[src])return cache[src];
+   const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=src;let r='fail';
+   try{await v.play();await new Promise(ok=>setTimeout(ok,1500));r=(v.webkitAudioDecodedByteCount||0)>0?'yes':'no'}catch(e){r='fail'}
+   try{v.pause();v.removeAttribute('src');v.load()}catch(e){}
+   if(r!='fail')cache[src]=r;return r}
+  window.__vsProbe=async()=>{const el=$('#vsi');if(!el)return;const s=cur(),src=s&&s.vid||'';want=src;if(!src){el.textContent='';return}
+   if(cache[src]){el.textContent=msg[cache[src]];return}
+   try{if(L)return}catch(e){}    // never probe while streaming
+   el.textContent='Checking the video for sound…';const r=await probe(src);if(want==src)el.textContent=msg[r]}}
  // import slide text from PowerPoint / ProPresenter files (desktop app)
  if($('#impx')){if(!(window.native&&native.importFile))$('#impx').hidden=true;
   $('#impx').onclick=async()=>{const r=await native.importFile();if(!r||r.canceled)return;
@@ -660,7 +689,7 @@ else{
  $('#oo').onclick=()=>openWin('output');$('#os').onclick=()=>openWin('stage');
  // audio
  const au=new Audio();let L=null;
- $('#spk').onchange=e=>au.setSinkId&&au.setSinkId(e.target.value);
+ $('#spk').onchange=e=>{au.setSinkId&&au.setSinkId(e.target.value);S.ao=e.target.value;upd()};
  function connectAu(){if(!L||!au.src)return;try{const s=au.captureStream();if(L.aus!==s){L.aus=s;L.ac.createMediaStreamSource(s).connect(L.mix)}}catch(e){}}
  $('#mf').onclick=()=>$('#mff').click();$('#mff').onchange=async e=>{au.src=URL.createObjectURL(e.target.files[0]);try{await au.play()}catch(x){}connectAu()};
  $('#pl').onclick=()=>au.paused?au.play():au.pause();
@@ -767,7 +796,7 @@ else{
  async function connect(){if(!L)return;recStop();
   if(!await native.start({dests:L.dests})){return liveStop('Could not start ffmpeg','bad')}
   if(!L)return;L.conf=false;L.ls=Date.now();recStart();L.up=true;setSt('Connecting…','warn')}
- function liveStop(msg,c){if(!L)return;const l=L;L=null;logEv((msg?'Stopped: '+msg:'Stopped by you')+' — live '+fmtD((Date.now()-l.start)/1000)+', '+(l.drops||0)+' drop'+((l.drops||0)==1?'':'s'));clearInterval(l.tm);clearInterval(l.tk);clearInterval(l.mt);clearTimeout(l.rt);
+ function liveStop(msg,c){if(!L)return;const l=L;L=null;window.__liveNow=false;logEv((msg?'Stopped: '+msg:'Stopped by you')+' — live '+fmtD((Date.now()-l.start)/1000)+', '+(l.drops||0)+' drop'+((l.drops||0)==1?'':'s'));clearInterval(l.tm);clearInterval(l.tk);clearInterval(l.mt);clearTimeout(l.rt);
   Object.values(vids).forEach(v=>v.pause());vids={};try{l.rec&&l.rec.state!='inactive'&&l.rec.stop()}catch(e){}native.stop();try{l.ac.close()}catch(e){}try{window.__recEnd&&window.__recEnd(l)}catch(e){}
   $('#go').textContent='Go live';$('#go').classList.remove('on');$('#meter i').style.width='0';setSt(msg||'Idle',c)}
  if(window.native){
@@ -791,6 +820,8 @@ else{
   window.__dests=()=>{const d=[{plat:pl.value,base:$('#curl').value.trim(),key:$('#key').value.trim()}];if($('#d2on').checked)d.push({plat:pl2.value,base:$('#curl2').value.trim(),key:$('#key2').value.trim()});return d};
   // recording
   $('#recon').onchange=()=>pfSet('rec',$('#recon').checked);
+  $('#tsnd').onclick=()=>{const live=wins.filter(w=>!w.closed);const m=$('#tsndm');if(!live.length){m.textContent='Open the Output window first (Open Output), then try again.';return}m.textContent='Playing a tone…';live.forEach(w=>w.postMessage({beep:1},'*'));setTimeout(()=>{if(m.textContent=='Playing a tone…')m.textContent='No answer from the Output window.'},4000)};
+  $('#vmon').checked=!!PF.vmon;$('#vmon').onchange=()=>{pfSet('vmon',$('#vmon').checked);upd()};
   $('#ccli').value=PF.ccli||'';$('#ccli').onchange=()=>pfSet('ccli',$('#ccli').value.trim().replace(/[^\w\- ]/g,'').slice(0,30));
   $('#g1').oninput=()=>{if(L&&L.g1)L.g1.gain.value=$('#g1').value/100};$('#g2').oninput=()=>{if(L&&L.g2)L.g2.gain.value=$('#g2').value/100};
   const showDir=async()=>{try{$('#recpath').textContent='Folder: '+(PF.recDir||await native.recDefDir())}catch(e){}};if(window.native&&native.recDefDir)showDir();
@@ -822,7 +853,7 @@ $('#go').onclick=async()=>{
    if(w.length&&!confirm('Before going live:\n\n• '+w.join('\n• ')+'\n\nGo live anyway?'))return}
   if(L)return;
   const ac=new AudioContext(),dest=ac.createMediaStreamDestination(),mix=ac.createGain(),an=ac.createAnalyser();an.fftSize=1024;mix.connect(dest);mix.connect(an);
-  L=window.__L={dests,ac,mix,tries:0,up:false,start:Date.now(),kbps:0,spd:0};const l=L;
+  window.__liveNow=true;L=window.__L={dests,ac,mix,tries:0,up:false,start:Date.now(),kbps:0,spd:0};const l=L;
   const addIn=async(sel,lvl,key)=>{try{const m=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$(sel).value?{exact:$(sel).value}:undefined,echoCancellation:false,autoGainControl:false}});const gn=ac.createGain();gn.gain.value=($(lvl).value||100)/100;ac.createMediaStreamSource(m).connect(gn);gn.connect(mix);L&&(L[key]=gn);return m}catch(e){return null}};
   await addIn('#mic','#g1','g1');if($('#mic2').value){if(!await addIn('#mic2','#g2','g2')){try{logEv('Second audio input could not be opened')}catch(e){}}}
   if(L!==l)return;connectAu();
